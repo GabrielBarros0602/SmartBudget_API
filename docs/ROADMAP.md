@@ -167,8 +167,8 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 - [x] Repositórios: implementações SQLAlchemy, injetadas via `Depends`
 - [x] Serviços com as regras de verdade
 - [x] Routers conectados ao `api/v1/router.py`
-- [ ] Endpoint de relatório mensal — agregação por categoria
-- [ ] Testes de integração dos repositórios contra PostgreSQL real, sobre o harness do bloco 4
+- [x] Endpoint de relatório mensal — agregação por categoria
+- [x] Testes de integração dos repositórios contra PostgreSQL real, sobre o harness do bloco 4
       do S1, marcados como `integration` para poderem ser desmarcados com
       `pytest -m "not integration"`. Sessão falsa não pega o que importa aqui —
       constraint violada, `NUMERIC` arredondando, agregação mensal sobre `DATE` —, e o marcador

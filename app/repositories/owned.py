@@ -3,7 +3,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, ClassVar, NamedTuple
 
-from sqlalchemy import ColumnElement, and_, delete, func, select, update
+from sqlalchemy import ColumnElement, Result, Select, and_, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import DomainError
@@ -23,8 +23,8 @@ class OwnedRepository[Row: OwnedMixin]:
     or works without it, so forgetting the filter is not a mistake a caller can
     make. Somebody else's row is answered like a row that does not exist.
 
-    The session is private to this class, name mangling included: a query that a
-    subclass needs is added here, with its filter, not written there without one.
+    The session is private to this class, name mangling included: a subclass runs
+    a query of its own through `_read`, which adds the filter.
     """
 
     model: type[Row]
@@ -42,6 +42,10 @@ class OwnedRepository[Row: OwnedMixin]:
         return self.__db.scalar(
             select(self.model).where(self.model.id == row_id, self.model.user_id == self.__owner_id)
         )
+
+    def _read[*Columns](self, statement: Select[*Columns]) -> Result[*Columns]:
+        """Run a query over `model`, joined to others or not, on the owner's rows."""
+        return self.__db.execute(statement.where(self.model.user_id == self.__owner_id))
 
     def page(self, limit: int, offset: int, *where: ColumnElement[bool]) -> Page[Row]:
         """The owner's rows that also meet every condition in `where`."""
