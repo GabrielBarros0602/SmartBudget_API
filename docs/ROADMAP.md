@@ -147,7 +147,7 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
       para senha errada, para não revelar quais e-mails têm conta
 - [ ] Emissão e verificação de JWT
 - [ ] Dependência `get_current_user`
-- [ ] Erros de domínio mapeados para status HTTP num lugar só; nenhum serviço importa
+- [x] Erros de domínio mapeados para status HTTP num lugar só; nenhum serviço importa
       `HTTPException`. Serviço que conhece HTTP não pode ser chamado fora de uma requisição —
       por teste unitário ou por script — sem arrastar o FastAPI junto, e o mapeamento espalhado
       diverge: o mesmo erro vira `400` num endpoint e `422` no outro

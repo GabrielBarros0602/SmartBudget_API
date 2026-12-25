@@ -1,0 +1,37 @@
+"""Domain errors become HTTP responses in one place."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api.errors import STATUS_BY_ERROR
+from app.core.errors import DomainError, NotAuthenticatedError
+from app.main import create_app
+
+
+def test_every_domain_error_has_a_status() -> None:
+    # One without it would reach the client as a 500.
+    assert set(DomainError.__subclasses__()) == set(STATUS_BY_ERROR)
+
+
+@pytest.mark.parametrize("error", STATUS_BY_ERROR, ids=lambda error: error.__name__)
+def test_a_domain_error_answers_with_its_status_and_message(error: type[DomainError]) -> None:
+    app = create_app()
+
+    @app.get("/broken")
+    def broken() -> None:
+        raise error
+
+    response = TestClient(app).get("/broken")
+
+    assert response.status_code == STATUS_BY_ERROR[error]
+    assert response.json() == {"detail": error.message}
+
+
+def test_a_401_says_how_to_authenticate() -> None:
+    app = create_app()
+
+    @app.get("/broken")
+    def broken() -> None:
+        raise NotAuthenticatedError
+
+    assert TestClient(app).get("/broken").headers["WWW-Authenticate"] == "Bearer"
