@@ -34,7 +34,7 @@ interface open to whatever consumes it.
 
 | | Feature | Sprint |
 |---|---|---|
-| ☐ | Users and JWT authentication | S2 |
+| ☑ | Users and JWT authentication | S2 |
 | ☐ | Transaction tracking (income / expense) | S2 |
 | ☐ | Categories and categorisation rules | S2 |
 | ☐ | Monthly report with per-category aggregation | S2 |
@@ -49,7 +49,7 @@ interface open to whatever consumes it.
 | Web framework | FastAPI |
 | Database | PostgreSQL 19 |
 | ORM / migrations | SQLAlchemy + Alembic |
-| Auth | JWT |
+| Auth | argon2id passwords, 30-minute JWT |
 | Tests | pytest, with a coverage floor |
 | Lint / format | ruff |
 | Type checking | mypy (strict) |
@@ -105,6 +105,8 @@ py -3.15 -m venv .venv
 
 pip install -r requirements-dev.txt
 Copy-Item .env.example .env
+# generate a key and paste it as SECRET_KEY in .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 docker compose up -d db
 alembic upgrade head
@@ -226,6 +228,8 @@ py -3.15 -m venv .venv
 
 pip install -r requirements-dev.txt
 Copy-Item .env.example .env
+# generate a key and paste it as SECRET_KEY in .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 docker compose up -d db
 alembic upgrade head
