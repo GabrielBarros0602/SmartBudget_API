@@ -155,8 +155,8 @@ Declared in `requirements.in` and `requirements-dev.in`. Never edit the `.txt`
 files by hand — they are generated.
 
 ```
-uv pip compile --universal --python-version 3.11 requirements.in -o requirements.txt
-uv pip compile --universal --python-version 3.11 requirements-dev.in -o requirements-dev.txt
+uv pip compile --universal --python-version 3.15 requirements.in -o requirements.txt
+uv pip compile --universal --python-version 3.15 requirements-dev.in -o requirements-dev.txt
 pip install -r requirements-dev.txt
 ```
 
@@ -172,8 +172,8 @@ the new one and leaves the rest where they were. Run it expecting an update and
 you get an empty diff and no error. Updating versions is a different command:
 
 ```
-uv pip compile --universal --python-version 3.11 --upgrade requirements.in -o requirements.txt
-uv pip compile --universal --python-version 3.11 --upgrade requirements-dev.in -o requirements-dev.txt
+uv pip compile --universal --python-version 3.15 --upgrade requirements.in -o requirements.txt
+uv pip compile --universal --python-version 3.15 --upgrade requirements-dev.in -o requirements-dev.txt
 ```
 
 Use the plain form when an `.in` changed. Use `--upgrade` when the point is to
@@ -192,10 +192,10 @@ installs on Linux. `--universal` emits environment markers instead, so one file
 is correct on both:
 
 ```
-uvloop==0.23.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
+uvloop==0.24.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
 ```
 
-`--python-version 3.11` matches `.python-version`, which is also what CI
+`--python-version 3.15` matches `.python-version`, which is also what CI
 installs and what `pyproject.toml` targets. Resolve for it and develop on it: an
 interpreter one minor version off produces an environment the lockfile never
 described.
@@ -272,7 +272,7 @@ bypass de admin.
 
 **Dependências:** declaradas em `requirements.in` e `requirements-dev.in`; os
 `.txt` são gerados e nunca editados à mão. O resolvedor é o `uv` em modo
-universal com alvo 3.11, e a instalação continua
+universal com alvo 3.15, e a instalação continua
 `pip install -r requirements-dev.txt`, que já traz as dependências de runtime
 nas versões do `requirements.txt`. A forma simples do comando não atualiza
 versões e não avisa; para mover versões, use `--upgrade`. O CI regenera os dois
