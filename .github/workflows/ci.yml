@@ -34,6 +34,8 @@ jobs:
     env:
       # A throwaway credential for the service above; it guards nothing.
       DATABASE_URL: postgresql+psycopg://smartbudget:smartbudget@localhost:5432/smartbudget
+      # Required with no default. It signs nothing that leaves the job.
+      SECRET_KEY: a-secret-only-for-continuous-integration
 
     steps:
       - uses: actions/checkout@v7

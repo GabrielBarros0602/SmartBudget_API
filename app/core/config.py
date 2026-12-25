@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,12 +17,16 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        # A validation error quotes its input: a refused secret would be logged whole.
+        hide_input_in_errors=True,
     )
 
     app_name: str = "SmartBudget API"
     environment: str = "development"
     version: str = "0.1.0"
     database_url: str
+    # Signs the access tokens. 32 bytes is the least RFC 7518 allows for HS256.
+    secret_key: SecretStr = Field(min_length=32)
 
 
 @lru_cache
