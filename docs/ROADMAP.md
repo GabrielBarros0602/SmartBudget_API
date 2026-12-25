@@ -182,7 +182,7 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 
 ## S3 — Orçamentos e alertas · 🔄 Em andamento
 
-- [ ] Entidade `Budget`: limite por categoria por mês
+- [x] Entidade `Budget`: limite por categoria por mês
 - [x] **Decidido:** os alertas são calculados na leitura do orçamento, não gravados como eventos
       → [ADR-007](adr/ADR-007-budget-alerts-computed-on-read.md)
 - [ ] Lógica dos limiares de 80% e 100%, testada nos valores de fronteira
