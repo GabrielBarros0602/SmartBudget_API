@@ -25,6 +25,7 @@ Fechar uma pendência é removê-la desta tabela no mesmo commit que a resolve.
 
 | Pendência | Onde resolver |
 |---|---|
+| Nada limita tentativas de login. Cada uma ocupa 64 MiB enquanto calcula o hash ([ADR-005](adr/ADR-005-authentication.md)), então 40 ao mesmo tempo pedem 2,5 GiB: além de facilitar adivinhar senha, derruba um servidor pequeno | S4, antes de publicar a API |
 
 ---
 
@@ -131,44 +132,53 @@ a divergência que lockfile existe para evitar.
 
 ---
 
-## S2 — Transações e categorias
+## S2 — Autenticação, transações e categorias · 🔄 Em andamento
 
-- [ ] Schemas Pydantic: `Create` / `Update` / `Read` por entidade
-- [ ] Repositórios: implementações SQLAlchemy, injetadas via `Depends`
-- [ ] Serviços com as regras de verdade
-- [ ] Routers conectados ao `api/v1/router.py`
-- [ ] Endpoint de relatório mensal — agregação por categoria
+A autenticação veio do S3 para cá, na frente das transações: toda linha do domínio tem dono, e
+assim nenhum endpoint sem login chega à `main` e nenhum repositório é refeito para filtrar por
+usuário. Os ADRs anteriores ainda citam o S3 para isso.
+
+### Bloco 1 — Autenticação e isolamento por dono
+
+- [x] **Decidido:** senha com argon2id, 64 MiB, `t=3`, `p=4` → [ADR-005](adr/ADR-005-authentication.md)
+- [x] **Decidido:** o login devolve só um JWT de 30 minutos, HS256, sem refresh token
+      → [ADR-005](adr/ADR-005-authentication.md)
+- [ ] Cadastro e login. O login responde igual, e em tempo parecido, para e-mail inexistente e
+      para senha errada, para não revelar quais e-mails têm conta
+- [ ] Emissão e verificação de JWT
+- [ ] Dependência `get_current_user`
 - [ ] Erros de domínio mapeados para status HTTP num lugar só; nenhum serviço importa
       `HTTPException`. Serviço que conhece HTTP não pode ser chamado fora de uma requisição —
       por teste unitário ou por script — sem arrastar o FastAPI junto, e o mapeamento espalhado
       diverge: o mesmo erro vira `400` num endpoint e `422` no outro
-- [ ] Testes de integração dos repositórios contra PostgreSQL real, sobre o harness do bloco 4
-      do S1, marcados como `integration` para poderem ser desmarcados com
-      `pytest -m "not integration"`. Sessão falsa não pega o que importa aqui —
-      constraint violada, `NUMERIC` arredondando, agregação mensal sobre `DATE` —, e o marcador
-      mantém a suíte rápida rodando sem Docker
-- [ ] Paginação nos endpoints de listagem
-- [ ] Regras de negócio a definir: transação pode ter data futura? É regra de serviço, não
-      `CHECK`: uma condição com `current_date` não é imutável. Valor zero e exclusão de
-      categoria com transações já foram decididos no
-      [ADR-003](adr/ADR-003-domain-model.md)
-
----
-
-## S3 — Autenticação, orçamentos e alertas
-
-- [ ] **Decidir: parâmetros do hash de senha com argon2id** (`m`, `t`, `p`), registrados em ADR.
-      Nunca um SHA puro: hashes de uso geral são rápidos, e rápido é exatamente o errado aqui.
-      Entre os lentos, argon2id é memory-hard, o que encarece ataque com GPU. O SyncaAI já
-      decidiu e documentou os parâmetros dele — ponto de partida, não resposta pronta
-- [ ] Emissão e verificação de JWT
-- [ ] Dependência `get_current_user`
 - [ ] **Classe base de repositório com escopo por dono, sem nenhum acessor sem escopo** — a
       query sem filtro de `user_id` não é expressável. Ataca a falha de segurança mais provável
       deste projeto: o usuário A ler `/transactions/42`, que pertence ao usuário B. Um filtro
       lembrado por cada serviço falha na primeira vez que alguém esquece; uma base que não
       oferece o caminho sem filtro não depende de memória. O ADR-002 já depende disso: as chaves
       sequenciais só são seguras com a checagem de dono
+
+### Bloco 2 — Transações e categorias
+
+- [ ] Schemas Pydantic: `Create` / `Update` / `Read` por entidade
+- [ ] Repositórios: implementações SQLAlchemy, injetadas via `Depends`
+- [ ] Serviços com as regras de verdade
+- [ ] Routers conectados ao `api/v1/router.py`
+- [ ] Endpoint de relatório mensal — agregação por categoria
+- [ ] Testes de integração dos repositórios contra PostgreSQL real, sobre o harness do bloco 4
+      do S1, marcados como `integration` para poderem ser desmarcados com
+      `pytest -m "not integration"`. Sessão falsa não pega o que importa aqui —
+      constraint violada, `NUMERIC` arredondando, agregação mensal sobre `DATE` —, e o marcador
+      mantém a suíte rápida rodando sem Docker
+- [ ] Paginação nos endpoints de listagem
+- [ ] Transação com data futura é recusada: `occurred_on` registra o que já aconteceu, e a regra
+      pega erros como 2062 no lugar de 2026. "Hoje" é a data em `America/Sao_Paulo`. É regra de
+      serviço, não `CHECK`: uma condição com `current_date` não é imutável
+
+---
+
+## S3 — Orçamentos e alertas
+
 - [ ] Entidade `Budget`: limite por categoria por mês
 - [ ] **Decidir: como os alertas são produzidos.** Calculados na leitura, ou persistidos como
       eventos quando o limiar é cruzado? Muda o que a API pode oferecer (histórico?
