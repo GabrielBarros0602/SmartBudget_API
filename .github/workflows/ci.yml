@@ -92,4 +92,4 @@ jobs:
           alembic upgrade head
 
       - name: Test
-        run: pytest
+        run: pytest --cov

@@ -108,7 +108,7 @@ a divergência que lockfile existe para evitar.
       de extrato do stretch
 - [x] Índices nas colunas que o relatório mensal vai filtrar
 
-### Bloco 4 — Migrations
+### Bloco 4 — Migrations · ✅
 
 - [x] **Decidido:** migrations rodam como passo explícito — à mão em desenvolvimento, passo do
       CI, comando avulso no deploy —, nunca no start do container nem da aplicação, para que um
@@ -126,7 +126,7 @@ a divergência que lockfile existe para evitar.
 - [x] Teste que compara cada constraint e índice migrado com o do model, pela definição que o
       PostgreSQL imprime. O `alembic check` não enxerga a expressão de um `CHECK`, e uma
       migration esquecida só apareceria sprints depois
-- [ ] `alembic check` no CI e piso de cobertura com `--cov-fail-under`, valor medido arredondado
+- [x] `alembic check` no CI e piso de cobertura com `fail_under` no `pyproject.toml`, valor medido arredondado
       para baixo — piso contra regressão, não meta; subir é decisão deliberada
 
 ---

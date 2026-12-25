@@ -50,7 +50,7 @@ interface open to whatever consumes it.
 | Database | PostgreSQL 19 |
 | ORM / migrations | SQLAlchemy + Alembic |
 | Auth | JWT |
-| Tests | pytest |
+| Tests | pytest, with a coverage floor |
 | Lint / format | ruff |
 | Type checking | mypy (strict) |
 | Dependencies | pip, with uv as the resolver |
