@@ -231,9 +231,26 @@ pytest
 CI runs `ruff format --check`, so unformatted code fails the build rather than
 being fixed silently.
 
-The two `alembic` lines need the database up (`docker compose up -d db`). CI
+The `alembic` lines and `pytest` need the database up (`docker compose up -d db`). CI
 also runs `alembic downgrade base` then `upgrade head`; locally, never point a
 downgrade at a database somebody is using.
+
+### Integration tests
+
+Tests marked `integration` run against PostgreSQL, in two databases the suite
+**drops and recreates on every run**: `smartbudget_test`, built by the
+migrations, and `smartbudget_models_test`, built from the models to compare the
+two. They live on the server `DATABASE_URL` points at, and the development
+database is never touched. Without PostgreSQL the run stops with an error rather
+than skipping them; to leave them out:
+
+```
+pytest -m "not integration"
+```
+
+To use another server, set the `TEST_DATABASE_URL` environment variable (it is
+not read from `.env`). Its database name has to end in `_test`, or the suite
+refuses to run.
 
 ---
 
@@ -288,6 +305,12 @@ a três commits; se precisar de dez, eram dois itens.
 `alembic upgrade head`, `alembic check` e `pytest`. O CI roda
 `ruff format --check`, então código mal formatado falha o build em vez de ser
 corrigido em silêncio.
+
+**Testes de integração:** os marcados com `integration` rodam no PostgreSQL, em
+dois bancos que a suíte **apaga e recria a cada execução**, `smartbudget_test` e
+`smartbudget_models_test`; o banco de desenvolvimento não é tocado. Sem
+PostgreSQL a execução para com erro. Para deixá-los de fora:
+`pytest -m "not integration"`.
 
 Código, comentários e mensagens de commit em inglês; o roadmap em português,
 porque é instrumento de trabalho.

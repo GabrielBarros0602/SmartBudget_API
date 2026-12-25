@@ -123,12 +123,16 @@ The API is then available at `http://127.0.0.1:8000`, with interactive docs at
 # health check
 curl http://127.0.0.1:8000/health
 
-# tests and linting
+# tests and linting (pytest needs the database up)
 pytest
 ruff check .
 ruff format .
 mypy
 ```
+
+The integration tests run in databases of their own, never the development one.
+Without PostgreSQL, run `pytest -m "not integration"`; the details are in
+[CONTRIBUTING.md](CONTRIBUTING.md#integration-tests).
 
 ### Changing dependencies
 
