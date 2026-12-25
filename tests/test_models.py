@@ -9,6 +9,8 @@ from sqlalchemy.schema import CreateIndex, CreateTable
 
 import app.models  # noqa: F401  registers every table on Base.metadata
 from app.core.database import Base, engine
+from app.models import User
+from app.models.mixins import OwnedMixin
 
 OWNED_TABLES = ["categories", "transactions", "budgets"]
 
@@ -107,3 +109,10 @@ def test_the_monthly_report_has_its_index() -> None:
     assert (
         "CREATE INDEX ix_transactions_user_id_occurred_on ON transactions (user_id, occurred_on)"
     ) in _ddl("transactions")
+
+
+def test_every_row_has_an_owner_except_the_owner_itself() -> None:
+    # A table that skips OwnedMixin also skips the repositories that filter by owner.
+    unowned = {m.class_ for m in Base.registry.mappers if not issubclass(m.class_, OwnedMixin)}
+
+    assert unowned == {User}

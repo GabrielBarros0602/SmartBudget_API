@@ -7,9 +7,7 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     Date,
-    ForeignKey,
     ForeignKeyConstraint,
-    Identity,
     Index,
     Numeric,
     String,
@@ -17,10 +15,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.mixins import TimestampMixin
+from app.models.mixins import OwnedMixin, TimestampMixin
 
 
-class Transaction(TimestampMixin, Base):
+class Transaction(OwnedMixin, TimestampMixin, Base):
     __tablename__ = "transactions"
     __table_args__ = (
         # The category must belong to the same user. NO ACTION, not RESTRICT:
@@ -37,8 +35,6 @@ class Transaction(TimestampMixin, Base):
         Index("ix_transactions_user_id_occurred_on", "user_id", "occurred_on"),
     )
 
-    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
-    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"))
     category_id: Mapped[int] = mapped_column(BigInteger)
     kind: Mapped[str] = mapped_column(String(16))
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
