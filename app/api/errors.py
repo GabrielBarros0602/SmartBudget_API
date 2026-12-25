@@ -5,6 +5,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.core.errors import (
+    CategoryInUseError,
+    CategoryNameTakenError,
+    CategoryNotFoundError,
     DomainError,
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
@@ -15,6 +18,9 @@ STATUS_BY_ERROR: dict[type[DomainError], int] = {
     EmailAlreadyRegisteredError: status.HTTP_409_CONFLICT,
     InvalidCredentialsError: status.HTTP_401_UNAUTHORIZED,
     NotAuthenticatedError: status.HTTP_401_UNAUTHORIZED,
+    CategoryNotFoundError: status.HTTP_404_NOT_FOUND,
+    CategoryNameTakenError: status.HTTP_409_CONFLICT,
+    CategoryInUseError: status.HTTP_409_CONFLICT,
 }
 
 

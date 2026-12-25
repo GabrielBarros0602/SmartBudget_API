@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core import database
 from app.core.config import get_settings
 from app.core.database import Base
+from app.core.security import create_access_token
 from app.main import create_app
 from app.models import User
 from tests.integration.databases import integration_url, models_url, recreate
@@ -103,6 +104,21 @@ def ana(db: Session) -> User:
 @pytest.fixture
 def bruno(db: Session) -> User:
     return _account(db, "bruno@example.com")
+
+
+@pytest.fixture
+def as_ana(api: FastAPI, ana: User) -> TestClient:
+    return _signed_in(api, ana)
+
+
+@pytest.fixture
+def as_bruno(api: FastAPI, bruno: User) -> TestClient:
+    return _signed_in(api, bruno)
+
+
+def _signed_in(api: FastAPI, user: User) -> TestClient:
+    token = create_access_token(user.id, get_settings().secret_key.get_secret_value())
+    return TestClient(api, headers={"Authorization": f"Bearer {token}"})
 
 
 def _account(db: Session, email: str) -> User:
