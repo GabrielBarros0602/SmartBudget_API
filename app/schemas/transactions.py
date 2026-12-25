@@ -1,48 +1,18 @@
 """What the transaction endpoints accept and return."""
 
-import re
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import (
-    MISSING,
-    BaseModel,
-    BeforeValidator,
-    ConfigDict,
-    Field,
-    StringConstraints,
-    WithJsonSchema,
-)
+from pydantic import MISSING, BaseModel, ConfigDict, Field, StringConstraints
 
-from app.schemas.common import NO_NULL_BYTE, Month, PageQuery, RowId
+from app.schemas.common import NO_NULL_BYTE, Amount, RowId
 
-_AMOUNT = r"[0-9]{1,10}(\.[0-9]{1,2})?"
-
-
-def _exact_amount(value: object) -> Decimal:
-    # Text only: a JSON number has been through a float before it gets here.
-    if not isinstance(value, str) or not re.fullmatch(_AMOUNT, value):
-        raise ValueError('an amount is text with at most 10 digits and 2 decimals, like "10.50"')
-    # Always two places, so that creating answers what reading will.
-    return Decimal(value).quantize(Decimal("0.01"))
-
-
-Amount = Annotated[
-    Decimal,
-    BeforeValidator(_exact_amount),
-    Field(gt=0),
-    WithJsonSchema({"type": "string", "pattern": f"^{_AMOUNT}$", "examples": ["10.50"]}),
-]
 Kind = Literal["income", "expense"]
 Description = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=255, pattern=NO_NULL_BYTE),
 ]
-
-
-class TransactionQuery(PageQuery):
-    month: Month | None = None
 
 
 class TransactionCreate(BaseModel):
