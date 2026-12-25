@@ -12,7 +12,9 @@ from app.core.database import Base
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # The default turns off every logger that already exists, which would silence
+    # the application when a migration runs inside its process, as in the tests.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 
