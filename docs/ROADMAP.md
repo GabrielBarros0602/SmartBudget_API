@@ -100,7 +100,7 @@ a divergência que lockfile existe para evitar.
       entre tabelas por FK composta, orçamento como uma linha por categoria por mês
       → [ADR-003](adr/ADR-003-domain-model.md)
 - [x] Modelar o domínio: `User`, `Category`, `Transaction`, `Budget`
-- [ ] Restrições no schema, não só no Python, até onde o domínio pedir: foreign keys,
+- [x] Restrições no schema, não só no Python, até onde o domínio pedir: foreign keys,
       `NOT NULL`, `CHECK` em valores, unicidade composta (nome de categoria único por usuário),
       `ON DELETE CASCADE` explícito onde o filho não existe sem o pai, e índice funcional onde a
       unicidade recai sobre valor normalizado (`lower(email)`). Validação no Python vale para um
@@ -122,7 +122,7 @@ a divergência que lockfile existe para evitar.
       (`smartbudget_test`), criado e migrado pela suíte e recusado se o nome não terminar em
       `_test`; marcador `integration`; sem PostgreSQL a suíte para e diz isso, em vez de pular.
       Antecipado porque as restrições e os índices do bloco 3 só fecham contra um banco migrado
-- [ ] Cada constraint do ADR-003 recusando uma linha inválida, testada contra o banco
+- [x] Cada constraint do ADR-003 recusando uma linha inválida, testada contra o banco
 - [ ] Teste que compara cada constraint e índice migrado com o do model, pela definição que o
       PostgreSQL imprime. O `alembic check` não enxerga a expressão de um `CHECK`, e uma
       migration esquecida só apareceria sprints depois
