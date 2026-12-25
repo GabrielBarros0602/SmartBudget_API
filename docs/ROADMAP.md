@@ -138,7 +138,7 @@ A autenticação veio do S3 para cá, na frente das transações: toda linha do 
 assim nenhum endpoint sem login chega à `main` e nenhum repositório é refeito para filtrar por
 usuário. Os ADRs anteriores ainda citam o S3 para isso.
 
-### Bloco 1 — Autenticação e isolamento por dono
+### Bloco 1 — Autenticação e isolamento por dono · ✅
 
 - [x] **Decidido:** senha com argon2id, 64 MiB, `t=3`, `p=4` → [ADR-005](adr/ADR-005-authentication.md)
 - [x] **Decidido:** o login devolve só um JWT de 30 minutos, HS256, sem refresh token
@@ -151,7 +151,7 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
       `HTTPException`. Serviço que conhece HTTP não pode ser chamado fora de uma requisição —
       por teste unitário ou por script — sem arrastar o FastAPI junto, e o mapeamento espalhado
       diverge: o mesmo erro vira `400` num endpoint e `422` no outro
-- [ ] **Classe base de repositório com escopo por dono, sem nenhum acessor sem escopo** — a
+- [x] **Classe base de repositório com escopo por dono, sem nenhum acessor sem escopo** — a
       query sem filtro de `user_id` não é expressável. Ataca a falha de segurança mais provável
       deste projeto: o usuário A ler `/transactions/42`, que pertence ao usuário B. Um filtro
       lembrado por cada serviço falha na primeira vez que alguém esquece; uma base que não

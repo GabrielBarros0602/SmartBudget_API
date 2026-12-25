@@ -22,16 +22,6 @@ pytestmark = pytest.mark.integration
 
 
 @pytest.fixture
-def ana(db: Session) -> User:
-    return _saved(db, User(email="ana@example.com", password_hash="hash"))
-
-
-@pytest.fixture
-def bruno(db: Session) -> User:
-    return _saved(db, User(email="bruno@example.com", password_hash="hash"))
-
-
-@pytest.fixture
 def food(db: Session, ana: User) -> Category:
     """A category that belongs to Ana."""
     return _saved(db, Category(user_id=ana.id, name="Food"))
