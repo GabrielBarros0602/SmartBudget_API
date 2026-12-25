@@ -93,7 +93,7 @@ a divergência que lockfile existe para evitar.
 - [x] Sessão do banco como dependência do FastAPI (`get_db`) — mesmo padrão de injeção do
       `get_settings`
 
-### Bloco 3 — Modelos e restrições
+### Bloco 3 — Modelos e restrições · ✅
 
 - [x] **Decidido:** valor sempre positivo com `kind` separado, `kind` como `VARCHAR` com
       `CHECK`, categoria com transações não pode ser apagada (`NO ACTION`), dono consistente
@@ -106,7 +106,7 @@ a divergência que lockfile existe para evitar.
       unicidade recai sobre valor normalizado (`lower(email)`). Validação no Python vale para um
       caminho de código; constraint vale para todos, incluindo o `INSERT` manual e a importação
       de extrato do stretch
-- [ ] Índices nas colunas que o relatório mensal vai filtrar
+- [x] Índices nas colunas que o relatório mensal vai filtrar
 
 ### Bloco 4 — Migrations
 
@@ -123,7 +123,7 @@ a divergência que lockfile existe para evitar.
       `_test`; marcador `integration`; sem PostgreSQL a suíte para e diz isso, em vez de pular.
       Antecipado porque as restrições e os índices do bloco 3 só fecham contra um banco migrado
 - [x] Cada constraint do ADR-003 recusando uma linha inválida, testada contra o banco
-- [ ] Teste que compara cada constraint e índice migrado com o do model, pela definição que o
+- [x] Teste que compara cada constraint e índice migrado com o do model, pela definição que o
       PostgreSQL imprime. O `alembic check` não enxerga a expressão de um `CHECK`, e uma
       migration esquecida só apareceria sprints depois
 - [ ] `alembic check` no CI e piso de cobertura com `--cov-fail-under`, valor medido arredondado
