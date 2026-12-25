@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -10,7 +10,8 @@ services:
     volumes:
       # PostgreSQL 18+ armazena os dados em /var/lib/postgresql/<versao>/docker.
       # O volume monta o diretório pai, não o /data usado até a versão 17.
-      - pgdata:/var/lib/postgresql
+      # Um volume por versão maior: a imagem recusa os dados de outra versão.
+      - pgdata19:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -18,4 +19,4 @@ services:
       retries: 5
 
 volumes:
-  pgdata:
+  pgdata19:
