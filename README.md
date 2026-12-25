@@ -45,9 +45,9 @@ interface open to whatever consumes it.
 
 | Concern | Choice |
 |---|---|
-| Language | Python 3.11 |
+| Language | Python 3.15 |
 | Web framework | FastAPI |
-| Database | PostgreSQL |
+| Database | PostgreSQL 19 |
 | ORM / migrations | SQLAlchemy + Alembic |
 | Auth | JWT |
 | Tests | pytest |
@@ -94,13 +94,13 @@ tests/
 
 ## Getting started
 
-Requires Python 3.11+.
+Requires Python 3.15+ and Docker.
 
 ```powershell
 git clone https://github.com/GabrielBarros0602/SmartBudget_API.git
 cd SmartBudget_API
 
-python -m venv .venv
+py -3.15 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
 pip install -r requirements-dev.txt
@@ -211,13 +211,13 @@ reavaliar a decisão estão em [ADR-001](docs/adr/ADR-001-layered-architecture.m
 
 ## Como rodar
 
-Requer Python 3.11+.
+Requer Python 3.15+ e Docker.
 
 ```powershell
 git clone https://github.com/GabrielBarros0602/SmartBudget_API.git
 cd SmartBudget_API
 
-python -m venv .venv
+py -3.15 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
 pip install -r requirements-dev.txt
