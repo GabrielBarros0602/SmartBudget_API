@@ -143,10 +143,10 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 - [x] **Decidido:** senha com argon2id, 64 MiB, `t=3`, `p=4` → [ADR-005](adr/ADR-005-authentication.md)
 - [x] **Decidido:** o login devolve só um JWT de 30 minutos, HS256, sem refresh token
       → [ADR-005](adr/ADR-005-authentication.md)
-- [ ] Cadastro e login. O login responde igual, e em tempo parecido, para e-mail inexistente e
+- [x] Cadastro e login. O login responde igual, e em tempo parecido, para e-mail inexistente e
       para senha errada, para não revelar quais e-mails têm conta
-- [ ] Emissão e verificação de JWT
-- [ ] Dependência `get_current_user`
+- [x] Emissão e verificação de JWT
+- [x] Dependência `get_current_user`
 - [x] Erros de domínio mapeados para status HTTP num lugar só; nenhum serviço importa
       `HTTPException`. Serviço que conhece HTTP não pode ser chamado fora de uma requisição —
       por teste unitário ou por script — sem arrastar o FastAPI junto, e o mapeamento espalhado

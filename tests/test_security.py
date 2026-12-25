@@ -1,10 +1,13 @@
 """Passwords and tokens as ADR-005 decides them."""
 
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 import jwt
 import pytest
+from argon2 import PasswordHasher
 
+from app.core import security
 from app.core.security import (
     create_access_token,
     hash_password,
@@ -30,6 +33,22 @@ def test_the_hash_carries_the_decided_parameters() -> None:
 def test_nothing_matches_an_account_that_does_not_exist() -> None:
     # The empty string is what the stand-in hash was made from.
     assert not password_matches("", None)
+
+
+def test_an_account_that_does_not_exist_costs_a_full_check(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checked: list[str] = []
+
+    class Recorder(PasswordHasher):
+        def verify(self, hash: str | bytes, password: str | bytes) -> Literal[True]:
+            checked.append(str(hash))
+            return super().verify(hash, password)
+
+    monkeypatch.setattr(security, "_hasher", Recorder())
+    password_matches("a password", None)
+
+    assert [stored.rsplit("$", 2)[0] for stored in checked] == ["$argon2id$v=19$m=65536,t=3,p=4"]
 
 
 def test_a_password_json_can_carry_but_utf8_cannot_is_hashed() -> None:
