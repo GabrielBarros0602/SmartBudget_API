@@ -22,3 +22,17 @@ class InvalidCredentialsError(DomainError):
 
 class NotAuthenticatedError(DomainError):
     message = "A valid access token is required."
+
+
+class CategoryNotFoundError(DomainError):
+    """Also the answer for somebody else's category: saying so would reveal it exists."""
+
+    message = "There is no such category."
+
+
+class CategoryNameTakenError(DomainError):
+    message = "You already have a category with this name."
+
+
+class CategoryInUseError(DomainError):
+    message = "This category has transactions. Move them to another one before deleting it."

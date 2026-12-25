@@ -1,9 +1,19 @@
 """Access to rows that belong to a user, always through that user."""
 
-from sqlalchemy import delete, select
+from collections.abc import Mapping, Sequence
+from typing import Any, ClassVar, NamedTuple
+
+from sqlalchemy import ColumnElement, delete, func, select, update
 from sqlalchemy.orm import Session
 
+from app.core.errors import DomainError
 from app.models.mixins import OwnedMixin
+from app.repositories.constraints import refusals
+
+
+class Page[Row](NamedTuple):
+    items: Sequence[Row]
+    total: int
 
 
 class OwnedRepository[Row: OwnedMixin]:
@@ -18,6 +28,10 @@ class OwnedRepository[Row: OwnedMixin]:
     """
 
     model: type[Row]
+    # Has to leave no ties, or a row could show up in two pages or in none.
+    order: ClassVar[Sequence[ColumnElement[Any]]]
+    # The error for each constraint, by name, that a write may run into.
+    refused_by: ClassVar[Mapping[str, type[DomainError]]] = {}
 
     def __init__(self, db: Session, owner_id: int) -> None:
         self.__db = db
@@ -29,18 +43,37 @@ class OwnedRepository[Row: OwnedMixin]:
             select(self.model).where(self.model.id == row_id, self.model.user_id == self.__owner_id)
         )
 
+    def page(self, limit: int, offset: int) -> Page[Row]:
+        owned = self.model.user_id == self.__owner_id
+        rows = select(self.model).where(owned).order_by(*self.order).limit(limit).offset(offset)
+        total = select(func.count()).select_from(self.model).where(owned)
+        return Page(self.__db.scalars(rows).all(), self.__db.scalars(total).one())
+
     def add(self, row: Row) -> Row:
         """Store the row under this owner, whatever owner it came with."""
         row.user_id = self.__owner_id
         self.__db.add(row)
-        self.__db.flush()
+        with refusals(self.refused_by):
+            self.__db.flush()
         return row
+
+    def update(self, row_id: int, changes: Mapping[str, Any]) -> Row | None:
+        """Change the row, which stays under this owner whatever the changes say."""
+        # One statement: between reading and writing, another request could delete it.
+        with refusals(self.refused_by):
+            return self.__db.scalar(
+                update(self.model)
+                .where(self.model.id == row_id, self.model.user_id == self.__owner_id)
+                .values({**changes, "user_id": self.__owner_id})
+                .returning(self.model)
+            )
 
     def delete(self, row_id: int) -> bool:
         """Whether there was such a row to delete."""
-        deleted = self.__db.scalar(
-            delete(self.model)
-            .where(self.model.id == row_id, self.model.user_id == self.__owner_id)
-            .returning(self.model.id)
-        )
+        with refusals(self.refused_by):
+            deleted = self.__db.scalar(
+                delete(self.model)
+                .where(self.model.id == row_id, self.model.user_id == self.__owner_id)
+                .returning(self.model.id)
+            )
         return deleted is not None
