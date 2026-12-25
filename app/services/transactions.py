@@ -2,12 +2,21 @@
 
 from collections.abc import Mapping
 from datetime import date
-from typing import Any
+from decimal import Decimal
+from typing import Any, NamedTuple
 
 from app.core.errors import FutureTransactionError, TransactionNotFoundError
 from app.models import Transaction
 from app.repositories.owned import Page
-from app.repositories.transactions import TransactionRepository
+from app.repositories.transactions import ZERO, CategoryTotals, TransactionRepository
+
+
+class MonthlyReport(NamedTuple):
+    month: date
+    income: Decimal
+    expense: Decimal
+    balance: Decimal
+    categories: list[CategoryTotals]
 
 
 class TransactionService:
@@ -39,6 +48,13 @@ class TransactionService:
     def delete(self, transaction_id: int) -> None:
         if not self._transactions.delete(transaction_id):
             raise TransactionNotFoundError
+
+    def monthly_report(self, month: date) -> MonthlyReport:
+        categories = self._transactions.totals_of(month)
+        # Added up from the rows, so the report always agrees with itself.
+        income = sum((category.income for category in categories), ZERO)
+        expense = sum((category.expense for category in categories), ZERO)
+        return MonthlyReport(month, income, expense, income - expense, categories)
 
     def _refuse_the_future(self, values: Mapping[str, Any]) -> None:
         if "occurred_on" in values and values["occurred_on"] > self._today:
