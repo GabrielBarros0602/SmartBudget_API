@@ -9,6 +9,7 @@ the *reasoning* survives even when the code changes.
 | [ADR-002](ADR-002-data-modelling-foundations.md) | Data modelling foundations — money, dates and primary keys | Accepted | 2026-08-05 |
 | [ADR-003](ADR-003-domain-model.md) | Domain model — amount sign, ownership and deletion | Accepted | 2026-10-28 |
 | [ADR-004](ADR-004-migrations-run-explicitly.md) | Migrations run as an explicit step, never on start | Accepted | 2026-10-28 |
+| [ADR-005](ADR-005-authentication.md) | Authentication — argon2id passwords and a short-lived JWT | Accepted | 2026-12-24 |
 
 Use [ADR-000-template.md](ADR-000-template.md) as the starting point for a new record.
 
