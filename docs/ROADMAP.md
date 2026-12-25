@@ -132,7 +132,7 @@ a divergência que lockfile existe para evitar.
 
 ---
 
-## S2 — Autenticação, transações e categorias · 🔄 Em andamento
+## S2 — Autenticação, transações e categorias · ✅ Concluído
 
 A autenticação veio do S3 para cá, na frente das transações: toda linha do domínio tem dono, e
 assim nenhum endpoint sem login chega à `main` e nenhum repositório é refeito para filtrar por
@@ -158,7 +158,7 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
       oferece o caminho sem filtro não depende de memória. O ADR-002 já depende disso: as chaves
       sequenciais só são seguras com a checagem de dono
 
-### Bloco 2 — Transações e categorias
+### Bloco 2 — Transações e categorias · ✅
 
 - [x] **Decidido:** listas com `limit`/`offset` e total; apagar uma transação remove a linha; o
       relatório tem uma linha por categoria, com receita e despesa
