@@ -7,19 +7,17 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     Date,
-    ForeignKey,
     ForeignKeyConstraint,
-    Identity,
     Numeric,
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.mixins import TimestampMixin
+from app.models.mixins import OwnedMixin, TimestampMixin
 
 
-class Budget(TimestampMixin, Base):
+class Budget(OwnedMixin, TimestampMixin, Base):
     __tablename__ = "budgets"
     __table_args__ = (
         ForeignKeyConstraint(
@@ -33,8 +31,6 @@ class Budget(TimestampMixin, Base):
         UniqueConstraint("user_id", "category_id", "month"),
     )
 
-    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
-    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"))
     category_id: Mapped[int] = mapped_column(BigInteger)
     month: Mapped[date] = mapped_column(Date)
     limit_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))

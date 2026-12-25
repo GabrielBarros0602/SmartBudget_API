@@ -1,8 +1,8 @@
-"""Columns every table carries."""
+"""Columns the tables share."""
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, func
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Identity, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 
@@ -15,3 +15,10 @@ class TimestampMixin:
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class OwnedMixin:
+    """A row that belongs to a user, and is deleted with it."""
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"))
