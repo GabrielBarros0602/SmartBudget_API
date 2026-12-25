@@ -39,7 +39,7 @@ engine = create_engine(
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
-def get_db() -> Generator[Session, None, None]:
+def get_db() -> Generator[Session]:
     """Yield a session for one request, and close it afterwards.
 
     The finally block runs even if the endpoint raises, so the

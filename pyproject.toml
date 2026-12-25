@@ -2,11 +2,11 @@
 name = "smartbudget-api"
 version = "0.1.0"
 description = "Personal finance management REST API"
-requires-python = ">=3.11"
+requires-python = ">=3.15"
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py315"
 
 [tool.ruff.lint]
 # E/W: pycodestyle, F: pyflakes, I: isort, B: bugbear,
@@ -22,7 +22,7 @@ select = ["E", "W", "F", "I", "B", "UP", "SIM", "N"]
 known-third-party = ["alembic"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.15"
 packages = ["app", "tests"]
 strict = true
 warn_unreachable = true
