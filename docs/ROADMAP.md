@@ -74,7 +74,7 @@ a divergência que lockfile existe para evitar.
 
 ---
 
-## S1 — Modelagem de domínio e banco de dados · 🔄 Em andamento
+## S1 — Modelagem de domínio e banco de dados · ✅ Concluído
 
 ### Bloco 1 — Decisões · ✅
 
