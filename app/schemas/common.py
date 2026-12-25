@@ -1,14 +1,29 @@
 """Pieces the schemas share."""
 
+from datetime import date
 from typing import Annotated
 
-from fastapi import Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field, WithJsonSchema
 
 BIGINT_MAX = 2**63 - 1
 
 # Beyond a BIGINT the database fails, instead of finding nothing.
-RowId = Annotated[int, Path(ge=1, le=BIGINT_MAX)]
+RowId = Annotated[int, Field(ge=1, le=BIGINT_MAX)]
+
+# PostgreSQL text cannot hold a null byte.
+NO_NULL_BYTE = r"^[^\x00]+$"
+
+
+def _first_day(value: object) -> date:
+    return date.fromisoformat(f"{value}-01")
+
+
+# Written as YYYY-MM, held as the month's first day, as the database does.
+Month = Annotated[
+    date,
+    BeforeValidator(_first_day),
+    WithJsonSchema({"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$", "examples": ["2026-12"]}),
+]
 
 
 class PageQuery(BaseModel):

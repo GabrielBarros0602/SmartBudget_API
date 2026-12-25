@@ -1,19 +1,23 @@
 """What endpoints ask for: a session, a service, the user making the request."""
 
+from datetime import UTC, date, datetime
 from typing import Annotated
 
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.clock import day_of
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.errors import NotAuthenticatedError
 from app.models import User
 from app.repositories.categories import CategoryRepository
+from app.repositories.transactions import TransactionRepository
 from app.repositories.users import UserRepository
 from app.services.auth import AuthService
 from app.services.categories import CategoryService
+from app.services.transactions import TransactionService
 
 # scope="function" ends the session before the response is sent. The default ends
 # it after, and a commit that failed would already have been answered as a success.
@@ -59,3 +63,21 @@ def get_category_service(
 
 
 Categories = Annotated[CategoryService, Depends(get_category_service)]
+
+
+def get_today() -> date:
+    return day_of(datetime.now(UTC))
+
+
+def get_transaction_repository(db: DbSession, user: CurrentUser) -> TransactionRepository:
+    return TransactionRepository(db, user.id)
+
+
+def get_transaction_service(
+    transactions: Annotated[TransactionRepository, Depends(get_transaction_repository)],
+    today: Annotated[date, Depends(get_today)],
+) -> TransactionService:
+    return TransactionService(transactions, today)
+
+
+Transactions = Annotated[TransactionService, Depends(get_transaction_service)]
