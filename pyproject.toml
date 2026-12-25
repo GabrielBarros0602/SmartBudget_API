@@ -33,4 +33,7 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-addopts = "-v"
+addopts = "-v --strict-markers"
+markers = [
+    "integration: needs a running PostgreSQL; leave out with -m 'not integration'",
+]

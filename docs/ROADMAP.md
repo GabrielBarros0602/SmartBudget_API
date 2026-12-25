@@ -118,7 +118,7 @@ a divergência que lockfile existe para evitar.
 - [x] Migration verificada nos dois sentidos pelo CI: `upgrade`, `downgrade`, `upgrade`. Um
       `downgrade` que nunca rodou só se revela quebrado no dia em que é preciso; no CI a
       verificação deixa de ser passo manual e vira permanente
-- [ ] Harness de integração contra PostgreSQL, antecipado do S2: banco próprio
+- [x] Harness de integração contra PostgreSQL, antecipado do S2: banco próprio
       (`smartbudget_test`), criado e migrado pela suíte e recusado se o nome não terminar em
       `_test`; marcador `integration`; sem PostgreSQL a suíte para e diz isso, em vez de pular.
       Antecipado porque as restrições e os índices do bloco 3 só fecham contra um banco migrado
