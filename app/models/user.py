@@ -12,7 +12,7 @@ class User(TimestampMixin, Base):
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     email: Mapped[str] = mapped_column(String(320))
-    # Present from the first migration so S3 never adds a NOT NULL column to a
+    # Present from the first migration so authentication never adds a NOT NULL column to a
     # populated table.
     password_hash: Mapped[str] = mapped_column(String(255))
 
