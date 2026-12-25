@@ -17,6 +17,7 @@ from app.core import database
 from app.core.config import get_settings
 from app.core.database import Base
 from app.main import create_app
+from app.models import User
 from tests.integration.databases import integration_url, models_url, recreate
 
 ALEMBIC_INI = Path(__file__).parents[2] / "alembic.ini"
@@ -92,3 +93,20 @@ def api(connection: Connection, monkeypatch: pytest.MonkeyPatch) -> FastAPI:
 @pytest.fixture
 def client(api: FastAPI) -> TestClient:
     return TestClient(api)
+
+
+@pytest.fixture
+def ana(db: Session) -> User:
+    return _account(db, "ana@example.com")
+
+
+@pytest.fixture
+def bruno(db: Session) -> User:
+    return _account(db, "bruno@example.com")
+
+
+def _account(db: Session, email: str) -> User:
+    user = User(email=email, password_hash="hash")
+    db.add(user)
+    db.flush()
+    return user
