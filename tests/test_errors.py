@@ -2,6 +2,7 @@
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
 
 from app.api.errors import STATUS_BY_ERROR
 from app.core.errors import DomainError, NotAuthenticatedError
@@ -35,3 +36,26 @@ def test_a_401_says_how_to_authenticate() -> None:
         raise NotAuthenticatedError
 
     assert TestClient(app).get("/broken").headers["WWW-Authenticate"] == "Bearer"
+
+
+@pytest.mark.parametrize("value", [b"hunter2", rb"\ud800"], ids=["a secret", "invalid unicode"])
+def test_an_invalid_request_is_explained_without_repeating_it(value: bytes) -> None:
+    class Body(BaseModel):
+        password: str = Field(min_length=12)
+
+    app = create_app()
+
+    @app.post("/strict")
+    def strict(body: Body) -> None: ...
+
+    response = TestClient(app).post(
+        "/strict",
+        content=b'{"password": "' + value + b'"}',
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert response.status_code == 422
+    [error] = response.json()["detail"]
+    assert error["loc"] == ["body", "password"]
+    assert error.keys() == {"type", "loc", "msg"}
+    assert "hunter2" not in response.text
