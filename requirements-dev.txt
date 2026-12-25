@@ -27,6 +27,8 @@ click==8.5.1
     #   uvicorn
 colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
+coverage==7.18.0
+    # via pytest-cov
 fastapi==0.168.4
     # via
     #   -c requirements.txt
@@ -78,7 +80,9 @@ packaging==26.4
 pathspec==1.1.1
     # via mypy
 pluggy==1.7.0
-    # via pytest
+    # via
+    #   pytest
+    #   pytest-cov
 psycopg==3.3.11
     # via
     #   -c requirements.txt
@@ -103,6 +107,10 @@ pydantic-settings==2.16.4
 pygments==2.21.1
     # via pytest
 pytest==9.2.0
+    # via
+    #   -r requirements-dev.in
+    #   pytest-cov
+pytest-cov==7.1.0
     # via -r requirements-dev.in
 python-dotenv==1.2.4
     # via
