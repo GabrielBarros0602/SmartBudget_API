@@ -12,10 +12,12 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.errors import NotAuthenticatedError
 from app.models import User
+from app.repositories.budgets import BudgetRepository
 from app.repositories.categories import CategoryRepository
 from app.repositories.transactions import TransactionRepository
 from app.repositories.users import UserRepository
 from app.services.auth import AuthService
+from app.services.budgets import BudgetService
 from app.services.categories import CategoryService
 from app.services.transactions import TransactionService
 
@@ -81,3 +83,16 @@ def get_transaction_service(
 
 
 Transactions = Annotated[TransactionService, Depends(get_transaction_service)]
+
+
+def get_budget_repository(db: DbSession, user: CurrentUser) -> BudgetRepository:
+    return BudgetRepository(db, user.id)
+
+
+def get_budget_service(
+    budgets: Annotated[BudgetRepository, Depends(get_budget_repository)],
+) -> BudgetService:
+    return BudgetService(budgets)
+
+
+Budgets = Annotated[BudgetService, Depends(get_budget_service)]

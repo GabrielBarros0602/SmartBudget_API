@@ -5,6 +5,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.core.errors import (
+    BudgetExistsError,
+    BudgetNotFoundError,
     CategoryInUseError,
     CategoryNameTakenError,
     CategoryNotFoundError,
@@ -25,6 +27,8 @@ STATUS_BY_ERROR: dict[type[DomainError], int] = {
     CategoryInUseError: status.HTTP_409_CONFLICT,
     TransactionNotFoundError: status.HTTP_404_NOT_FOUND,
     FutureTransactionError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+    BudgetNotFoundError: status.HTTP_404_NOT_FOUND,
+    BudgetExistsError: status.HTTP_409_CONFLICT,
 }
 
 

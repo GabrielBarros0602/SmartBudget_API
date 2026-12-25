@@ -46,3 +46,13 @@ class TransactionNotFoundError(DomainError):
 
 class FutureTransactionError(DomainError):
     message = "A transaction cannot be dated after today."
+
+
+class BudgetNotFoundError(DomainError):
+    """Also the answer for somebody else's budget, like the category's."""
+
+    message = "There is no such budget."
+
+
+class BudgetExistsError(DomainError):
+    message = "This category already has a budget for this month."
