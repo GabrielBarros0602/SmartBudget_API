@@ -7,12 +7,16 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import URL, Engine, create_engine
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import URL, Connection, Engine, create_engine
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
+from app.core import database
 from app.core.config import get_settings
 from app.core.database import Base
+from app.main import create_app
 from tests.integration.databases import integration_url, models_url, recreate
 
 ALEMBIC_INI = Path(__file__).parents[2] / "alembic.ini"
@@ -62,10 +66,29 @@ def declared(database_url: URL) -> Iterator[Engine]:
 
 
 @pytest.fixture
-def db(migrated: Engine) -> Iterator[Session]:
-    """A session whose work is undone after the test, even what the test commits."""
+def connection(migrated: Engine) -> Iterator[Connection]:
+    """A connection whose work is undone after the test, even what was committed."""
     with migrated.connect() as connection:
         transaction = connection.begin()
-        with Session(connection, join_transaction_mode="create_savepoint") as session:
-            yield session
+        yield connection
         transaction.rollback()
+
+
+@pytest.fixture
+def db(connection: Connection) -> Iterator[Session]:
+    with Session(connection, join_transaction_mode="create_savepoint") as session:
+        yield session
+
+
+@pytest.fixture
+def api(connection: Connection, monkeypatch: pytest.MonkeyPatch) -> FastAPI:
+    """The application with its real `get_db`, working inside the test's transaction."""
+    sessions = sessionmaker(**database.SessionLocal.kw)
+    sessions.configure(bind=connection, join_transaction_mode="create_savepoint")
+    monkeypatch.setattr(database, "SessionLocal", sessions)
+    return create_app()
+
+
+@pytest.fixture
+def client(api: FastAPI) -> TestClient:
+    return TestClient(api)

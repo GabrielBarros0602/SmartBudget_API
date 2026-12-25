@@ -40,13 +40,15 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def get_db() -> Generator[Session]:
-    """Yield a session for one request, and close it afterwards.
+    """Yield a session for one request: committed at the end, or undone.
 
-    The finally block runs even if the endpoint raises, so the
-    connection always returns to the pool.
+    One request is one transaction. If the endpoint raises, the commit is
+    skipped and closing undoes the work. The finally block runs either way,
+    so the connection always returns to the pool.
     """
     db = SessionLocal()
     try:
         yield db
+        db.commit()
     finally:
         db.close()

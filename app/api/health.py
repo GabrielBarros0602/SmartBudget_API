@@ -16,10 +16,9 @@ from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
 
+from app.api.dependencies import DbSession
 from app.core.config import Settings, get_settings
-from app.core.database import get_db
 
 logger = logging.getLogger(__name__)
 
@@ -46,10 +45,12 @@ def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthRespon
 
 
 @router.get("/health/ready", response_model=ReadinessResponse, summary="Readiness probe")
-def ready(db: Annotated[Session, Depends(get_db)], response: Response) -> ReadinessResponse:
+def ready(db: DbSession, response: Response) -> ReadinessResponse:
     try:
         db.execute(text("SELECT 1"))
     except SQLAlchemyError:
+        # Otherwise the commit that ends the request fails too, and answers 500.
+        db.rollback()
         # The cause goes to the log, not the body: a probe only needs the status,
         # and an unauthenticated endpoint should not describe the database.
         logger.exception("Readiness check failed: database unreachable")
