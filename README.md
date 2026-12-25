@@ -34,7 +34,7 @@ interface open to whatever consumes it.
 
 | | Feature | Sprint |
 |---|---|---|
-| ☐ | Users and JWT authentication | S3 |
+| ☐ | Users and JWT authentication | S2 |
 | ☐ | Transaction tracking (income / expense) | S2 |
 | ☐ | Categories and categorisation rules | S2 |
 | ☐ | Monthly report with per-category aggregation | S2 |
