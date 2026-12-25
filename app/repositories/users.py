@@ -1,12 +1,11 @@
 """Accounts. The one table without an owner: a user is the owner."""
 
-import psycopg
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import EmailAlreadyRegisteredError
 from app.models import User
+from app.repositories.constraints import refusals
 
 
 class UserRepository:
@@ -20,16 +19,7 @@ class UserRepository:
         return self._db.scalar(select(User).where(func.lower(User.email) == func.lower(email)))
 
     def add(self, user: User) -> User:
-        # No check beforehand: two requests could both pass it. The unique index
-        # decides, and is recognised by name.
         self._db.add(user)
-        try:
+        with refusals({"uq_users_email_lower": EmailAlreadyRegisteredError}):
             self._db.flush()
-        except IntegrityError as error:
-            if (
-                isinstance(error.orig, psycopg.Error)
-                and error.orig.diag.constraint_name == "uq_users_email_lower"
-            ):
-                raise EmailAlreadyRegisteredError from error
-            raise
         return user
