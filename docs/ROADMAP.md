@@ -180,12 +180,11 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 
 ---
 
-## S3 — Orçamentos e alertas
+## S3 — Orçamentos e alertas · 🔄 Em andamento
 
 - [ ] Entidade `Budget`: limite por categoria por mês
-- [ ] **Decidir: como os alertas são produzidos.** Calculados na leitura, ou persistidos como
-      eventos quando o limiar é cruzado? Muda o que a API pode oferecer (histórico?
-      idempotência? notificações?) → merece ADR próprio
+- [x] **Decidido:** os alertas são calculados na leitura do orçamento, não gravados como eventos
+      → [ADR-007](adr/ADR-007-budget-alerts-computed-on-read.md)
 - [ ] Lógica dos limiares de 80% e 100%, testada nos valores de fronteira
 
 ---
