@@ -19,8 +19,20 @@ anyio==4.16.0
     #   httpx2
     #   starlette
     #   watchfiles
+argon2-cffi==25.1.0
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
+argon2-cffi-bindings==26.2.0
+    # via
+    #   -c requirements.txt
+    #   argon2-cffi
 ast-serialize==0.13.1
     # via mypy
+cffi==2.1.1
+    # via
+    #   -c requirements.txt
+    #   argon2-cffi-bindings
 click==8.5.1
     # via
     #   -c requirements.txt
@@ -91,6 +103,10 @@ psycopg-binary==3.3.11 ; implementation_name != 'pypy'
     # via
     #   -c requirements.txt
     #   psycopg
+pycparser==3.12 ; implementation_name != 'PyPy'
+    # via
+    #   -c requirements.txt
+    #   cffi
 pydantic==2.14.4
     # via
     #   -c requirements.txt
@@ -106,6 +122,10 @@ pydantic-settings==2.16.4
     #   -r requirements.in
 pygments==2.21.1
     # via pytest
+pyjwt==2.15.1
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
 pytest==9.2.0
     # via
     #   -r requirements-dev.in
