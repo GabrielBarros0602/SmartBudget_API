@@ -11,6 +11,12 @@ anyio==4.16.0
     #   fastapi
     #   starlette
     #   watchfiles
+argon2-cffi==25.1.0
+    # via -r requirements.in
+argon2-cffi-bindings==26.2.0
+    # via argon2-cffi
+cffi==2.1.1
+    # via argon2-cffi-bindings
 click==8.5.1
     # via uvicorn
 fastapi==0.168.4
@@ -31,6 +37,8 @@ psycopg==3.3.11
     # via -r requirements.in
 psycopg-binary==3.3.11 ; implementation_name != 'pypy'
     # via psycopg
+pycparser==3.12 ; implementation_name != 'PyPy'
+    # via cffi
 pydantic==2.14.4
     # via
     #   fastapi
@@ -38,6 +46,8 @@ pydantic==2.14.4
 pydantic-core==2.50.5
     # via pydantic
 pydantic-settings==2.16.4
+    # via -r requirements.in
+pyjwt==2.15.1
     # via -r requirements.in
 python-dotenv==1.2.4
     # via
