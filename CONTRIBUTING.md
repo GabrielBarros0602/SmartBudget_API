@@ -225,11 +225,16 @@ ruff check .
 mypy
 alembic upgrade head
 alembic check
-pytest
+pytest --cov
 ```
 
 CI runs `ruff format --check`, so unformatted code fails the build rather than
 being fixed silently.
+
+`pytest --cov` fails when coverage of `app/` drops below the floor in
+`pyproject.toml`. The floor guards against regression, it is not a target: raise
+it in a commit of its own. Plain `pytest` skips the check, for running part of
+the suite.
 
 The `alembic` lines and `pytest` need the database up (`docker compose up -d db`). CI
 also runs `alembic downgrade base` then `upgrade head`; locally, never point a
@@ -302,7 +307,8 @@ desenvolvimento, e as regras estão no cabeçalho dele. Um item de checklist sã
 a três commits; se precisar de dez, eram dois itens.
 
 **Antes de cada commit:** `ruff format .`, `ruff check .`, `mypy`,
-`alembic upgrade head`, `alembic check` e `pytest`. O CI roda
+`alembic upgrade head`, `alembic check` e `pytest --cov`, que falha se a
+cobertura cair abaixo do piso definido no `pyproject.toml`. O CI roda
 `ruff format --check`, então código mal formatado falha o build em vez de ser
 corrigido em silêncio.
 

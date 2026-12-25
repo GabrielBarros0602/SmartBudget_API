@@ -37,3 +37,16 @@ addopts = "-v --strict-markers"
 markers = [
     "integration: needs a running PostgreSQL; leave out with -m 'not integration'",
 ]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+# A floor against regression, not a target: the measured value, rounded down.
+# Only `pytest --cov` enforces it, so running part of the suite never fails here.
+fail_under = 96
+# Without decimals the total is rounded first, and 95.5 would pass as 96.
+precision = 2
+show_missing = true
+skip_covered = true
