@@ -7,10 +7,9 @@ from fastapi import APIRouter, Query, status
 from app.api.dependencies import Transactions
 from app.models import Transaction
 from app.repositories.owned import Page
-from app.schemas.common import PageRead, RowId
+from app.schemas.common import MonthPageQuery, PageRead, RowId
 from app.schemas.transactions import (
     TransactionCreate,
-    TransactionQuery,
     TransactionRead,
     TransactionUpdate,
 )
@@ -24,7 +23,7 @@ router = APIRouter(prefix="/transactions", tags=["transactions"])
     summary="List transactions, the latest first",
 )
 def list_transactions(
-    query: Annotated[TransactionQuery, Query()], transactions: Transactions
+    query: Annotated[MonthPageQuery, Query()], transactions: Transactions
 ) -> Page[Transaction]:
     return transactions.page(query.month, query.limit, query.offset)
 

@@ -1,14 +1,10 @@
 """What the report endpoints return."""
 
-from datetime import date
 from decimal import Decimal
-from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
+from pydantic import BaseModel, ConfigDict, Field
 
-
-def _year_and_month(first_day: date) -> str:
-    return first_day.isoformat()[:7]
+from app.schemas.common import MonthRead
 
 
 class CategoryTotalsRead(BaseModel):
@@ -23,7 +19,7 @@ class CategoryTotalsRead(BaseModel):
 class MonthlyReportRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    month: Annotated[date, PlainSerializer(_year_and_month)]
+    month: MonthRead
     income: Decimal
     expense: Decimal
     balance: Decimal = Field(description="Income minus expense, so it can be negative.")
