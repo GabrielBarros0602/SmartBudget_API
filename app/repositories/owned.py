@@ -3,7 +3,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, ClassVar, NamedTuple
 
-from sqlalchemy import ColumnElement, delete, func, select, update
+from sqlalchemy import ColumnElement, and_, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import DomainError
@@ -43,8 +43,9 @@ class OwnedRepository[Row: OwnedMixin]:
             select(self.model).where(self.model.id == row_id, self.model.user_id == self.__owner_id)
         )
 
-    def page(self, limit: int, offset: int) -> Page[Row]:
-        owned = self.model.user_id == self.__owner_id
+    def page(self, limit: int, offset: int, *where: ColumnElement[bool]) -> Page[Row]:
+        """The owner's rows that also meet every condition in `where`."""
+        owned = and_(self.model.user_id == self.__owner_id, *where)
         rows = select(self.model).where(owned).order_by(*self.order).limit(limit).offset(offset)
         total = select(func.count()).select_from(self.model).where(owned)
         return Page(self.__db.scalars(rows).all(), self.__db.scalars(total).one())

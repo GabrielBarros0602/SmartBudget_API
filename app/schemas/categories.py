@@ -4,10 +4,11 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
-# PostgreSQL text cannot hold a null byte.
+from app.schemas.common import NO_NULL_BYTE
+
 CategoryName = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=100, pattern=r"^[^\x00]+$"),
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=100, pattern=NO_NULL_BYTE),
 ]
 
 

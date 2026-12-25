@@ -10,8 +10,10 @@ from app.core.errors import (
     CategoryNotFoundError,
     DomainError,
     EmailAlreadyRegisteredError,
+    FutureTransactionError,
     InvalidCredentialsError,
     NotAuthenticatedError,
+    TransactionNotFoundError,
 )
 
 STATUS_BY_ERROR: dict[type[DomainError], int] = {
@@ -21,6 +23,8 @@ STATUS_BY_ERROR: dict[type[DomainError], int] = {
     CategoryNotFoundError: status.HTTP_404_NOT_FOUND,
     CategoryNameTakenError: status.HTTP_409_CONFLICT,
     CategoryInUseError: status.HTTP_409_CONFLICT,
+    TransactionNotFoundError: status.HTTP_404_NOT_FOUND,
+    FutureTransactionError: status.HTTP_422_UNPROCESSABLE_CONTENT,
 }
 
 

@@ -163,18 +163,18 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 - [x] **Decidido:** listas com `limit`/`offset` e total; apagar uma transação remove a linha; o
       relatório tem uma linha por categoria, com receita e despesa
       → [ADR-006](adr/ADR-006-transactions-api-contract.md)
-- [ ] Schemas Pydantic: `Create` / `Update` / `Read` por entidade
-- [ ] Repositórios: implementações SQLAlchemy, injetadas via `Depends`
-- [ ] Serviços com as regras de verdade
-- [ ] Routers conectados ao `api/v1/router.py`
+- [x] Schemas Pydantic: `Create` / `Update` / `Read` por entidade
+- [x] Repositórios: implementações SQLAlchemy, injetadas via `Depends`
+- [x] Serviços com as regras de verdade
+- [x] Routers conectados ao `api/v1/router.py`
 - [ ] Endpoint de relatório mensal — agregação por categoria
 - [ ] Testes de integração dos repositórios contra PostgreSQL real, sobre o harness do bloco 4
       do S1, marcados como `integration` para poderem ser desmarcados com
       `pytest -m "not integration"`. Sessão falsa não pega o que importa aqui —
       constraint violada, `NUMERIC` arredondando, agregação mensal sobre `DATE` —, e o marcador
       mantém a suíte rápida rodando sem Docker
-- [ ] Paginação nos endpoints de listagem
-- [ ] Transação com data futura é recusada: `occurred_on` registra o que já aconteceu, e a regra
+- [x] Paginação nos endpoints de listagem
+- [x] Transação com data futura é recusada: `occurred_on` registra o que já aconteceu, e a regra
       pega erros como 2062 no lugar de 2026. "Hoje" é a data em `America/Sao_Paulo`. É regra de
       serviço, não `CHECK`: uma condição com `current_date` não é imutável
 

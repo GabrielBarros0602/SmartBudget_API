@@ -36,3 +36,13 @@ class CategoryNameTakenError(DomainError):
 
 class CategoryInUseError(DomainError):
     message = "This category has transactions. Move them to another one before deleting it."
+
+
+class TransactionNotFoundError(DomainError):
+    """Also the answer for somebody else's transaction, like the category's."""
+
+    message = "There is no such transaction."
+
+
+class FutureTransactionError(DomainError):
+    message = "A transaction cannot be dated after today."
