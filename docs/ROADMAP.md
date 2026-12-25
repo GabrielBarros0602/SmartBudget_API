@@ -160,6 +160,9 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 
 ### Bloco 2 — Transações e categorias
 
+- [x] **Decidido:** listas com `limit`/`offset` e total; apagar uma transação remove a linha; o
+      relatório tem uma linha por categoria, com receita e despesa
+      → [ADR-006](adr/ADR-006-transactions-api-contract.md)
 - [ ] Schemas Pydantic: `Create` / `Update` / `Read` por entidade
 - [ ] Repositórios: implementações SQLAlchemy, injetadas via `Depends`
 - [ ] Serviços com as regras de verdade
