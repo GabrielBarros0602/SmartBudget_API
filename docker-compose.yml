@@ -1,3 +1,15 @@
+# `docker compose up` starts everything. `docker compose up -d db` starts only
+# the database, to run the API on the host during development.
+x-app: &app
+  build: .
+  image: smartbudget-api
+  environment:
+    # Not the DATABASE_URL of .env: in here, its localhost is the container.
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    # Checked by the application. Requiring it here would also stop somebody who
+    # only wants the database.
+    SECRET_KEY: ${SECRET_KEY:-}
+
 services:
   db:
     image: postgres:19-alpine
@@ -8,12 +20,40 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      # PostgreSQL 18+ armazena os dados em /var/lib/postgresql/<versao>/docker.
-      # O volume monta o diretório pai, não o /data usado até a versão 17.
-      # Um volume por versão maior: a imagem recusa os dados de outra versão.
+      # Since version 18 the data lives in /var/lib/postgresql/<version>/docker,
+      # so the volume is mounted on the parent directory. One volume for each
+      # major version: the image refuses the data of another one.
       - pgdata19:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Runs once and ends. The API waits for it but never runs it, so restarting
+  # the API leaves the schema alone (ADR-004).
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    ports:
+      # This machine only: the API speaks plain HTTP.
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # Python, because the image has no curl.
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health/ready")
       interval: 5s
       timeout: 5s
       retries: 5

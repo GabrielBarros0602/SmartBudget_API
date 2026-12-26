@@ -94,7 +94,29 @@ tests/
 
 ## Getting started
 
-Requires Python 3.15+ and Docker.
+### Run it
+
+Requires only Docker.
+
+```powershell
+git clone https://github.com/GabrielBarros0602/SmartBudget_API.git
+cd SmartBudget_API
+
+Copy-Item .env.example .env
+# generate a key and paste it as SECRET_KEY in .env
+docker run --rm python:3.15-slim python -c "import secrets; print(secrets.token_urlsafe(48))"
+
+docker compose up --build
+```
+
+This starts the database, applies the migrations once and then starts the API.
+Restarting the API does not migrate again
+([ADR-004](docs/adr/ADR-004-migrations-run-explicitly.md)).
+
+### Develop it
+
+Requires Python 3.15+ and Docker. The API runs on the host, and only the
+database in a container.
 
 ```powershell
 git clone https://github.com/GabrielBarros0602/SmartBudget_API.git
@@ -217,7 +239,28 @@ reavaliar a decisão estão em [ADR-001](docs/adr/ADR-001-layered-architecture.m
 
 ## Como rodar
 
-Requer Python 3.15+ e Docker.
+### Usar
+
+Requer só o Docker.
+
+```powershell
+git clone https://github.com/GabrielBarros0602/SmartBudget_API.git
+cd SmartBudget_API
+
+Copy-Item .env.example .env
+# gere uma chave e cole como SECRET_KEY no .env
+docker run --rm python:3.15-slim python -c "import secrets; print(secrets.token_urlsafe(48))"
+
+docker compose up --build
+```
+
+O comando sobe o banco, aplica as migrations uma vez e só então sobe a API.
+Reiniciar a API não migra de novo
+([ADR-004](docs/adr/ADR-004-migrations-run-explicitly.md)).
+
+### Desenvolver
+
+Requer Python 3.15+ e Docker. A API roda no host, e só o banco num contêiner.
 
 ```powershell
 git clone https://github.com/GabrielBarros0602/SmartBudget_API.git
