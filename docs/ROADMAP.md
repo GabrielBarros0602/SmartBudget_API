@@ -25,7 +25,7 @@ Fechar uma pendência é removê-la desta tabela no mesmo commit que a resolve.
 
 | Pendência | Onde resolver |
 |---|---|
-| Nada limita tentativas de login. Cada uma ocupa 64 MiB enquanto calcula o hash ([ADR-005](adr/ADR-005-authentication.md)), então 40 ao mesmo tempo pedem 2,5 GiB: além de facilitar adivinhar senha, derruba um servidor pequeno. A parte da memória se resolve com o `max_concurrency` do `Depends`, que faz os logins excedentes esperarem | S4, antes de publicar a API |
+| Nada bloqueia quem tenta adivinhar uma senha. O limite de quatro cálculos ao mesmo tempo só freia, a cerca de 40 tentativas por segundo por processo. Bloquear por conta pede uma tabela e deixa alguém trancar a conta de outra pessoa de propósito, então precisa de decisão | Antes de publicar a API |
 
 ---
 
