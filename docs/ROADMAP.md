@@ -211,8 +211,8 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
       → [ADR-009](adr/ADR-009-login-attempts-limited-by-address.md)
 - [x] Apagar a própria conta, com tudo o que é dela, e trocar a senha. Senha esquecida continua sem
       recuperação, porque a API não envia e-mail
-- [ ] Preparo para a internet: limite de tamanho das requisições, `/` levando a `/docs`, IP real do
-      cliente atrás do proxy e conexão com um banco que hiberna
+- [x] Preparo para a internet: requisições de até 64 KiB, `/` levando a `/docs`, IP real do cliente
+      atrás do proxy, num cabeçalho configurável, e conexão com um banco que hiberna
 - [x] **Decidido:** os IDs sequenciais continuam na API pública
       → [ADR-008](adr/ADR-008-sequential-ids-stay-public.md)
 - [ ] Deploy no Render, com banco no Neon, e ADR da hospedagem. As migrations rodam antes, num passo

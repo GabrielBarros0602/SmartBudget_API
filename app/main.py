@@ -1,6 +1,7 @@
 """Application entry point."""
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 
 from app.api.errors import handle_errors
 from app.api.health import router as health_router
@@ -37,6 +38,10 @@ def create_app() -> FastAPI:
     handle_errors(app)
     app.include_router(health_router)
     app.include_router(api_router)
+
+    @app.get("/", include_in_schema=False)
+    def home() -> RedirectResponse:
+        return RedirectResponse("/docs")
 
     return app
 
