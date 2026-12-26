@@ -10,9 +10,10 @@ and enforcing monthly budgets with threshold alerts.
 Built with Python, FastAPI and PostgreSQL, using a layered architecture and
 documented architectural decisions.
 
-> **Status:** every feature marked ☑ below works and is tested. The API is not
-> published yet: run it with [one command](#run-it) and take the
-> [five-minute tour](#five-minute-tour). *Versão em português
+> **Try it:** [the published API](https://smartbudget-api-k9y6.onrender.com/docs).
+> The first request after fifteen idle minutes can take about a minute, because
+> the free plan sleeps. It is a demonstration, so do not store real data in it.
+> You can also run your own with [one command](#run-it). *Versão em português
 > [mais abaixo](#smartbudget-api-português).*
 
 ---
@@ -65,7 +66,8 @@ interface open to whatever consumes it.
 | Type checking | mypy (strict) |
 | Dependencies | pip, with uv as the resolver |
 | Containers | Docker + docker-compose |
-| CI | GitHub Actions |
+| CI / deploy | GitHub Actions |
+| Hosting | Render, with the database on Neon ([ADR-010](docs/adr/ADR-010-hosted-on-render-and-neon.md)) |
 
 ## Architecture
 
@@ -150,8 +152,13 @@ GET /api/v1/budgets/1
   answered 200 {"id": 1, "category_id": 1, "month": "2026-12", "limit_amount": "1000.00", "spent": "800.00", "status": "warning"}
 ```
 
-CI runs the same script against the containers, so what it shows is what the API
-does.
+CI runs the same script against the containers, and against the published API
+after each deploy, so what it shows is what the API does. With nothing running,
+use the published one:
+
+```powershell
+python scripts/demo.py https://smartbudget-api-k9y6.onrender.com
+```
 
 By hand, with `curl` in Bash (Git Bash on Windows):
 
@@ -258,6 +265,11 @@ e controlar orçamentos mensais com alertas de limite.
 Construída com Python, FastAPI e PostgreSQL, em arquitetura em camadas e com
 decisões arquiteturais documentadas.
 
+> **Experimente:** [a API publicada](https://smartbudget-api-k9y6.onrender.com/docs).
+> A primeira requisição depois de quinze minutos parada pode levar cerca de um
+> minuto, porque o plano grátis hiberna. É uma demonstração: não guarde dados
+> reais nela.
+
 ## O problema
 
 O pagamento instantâneo mudou a forma como o brasileiro gasta. Em 2025, o Pix
@@ -328,8 +340,15 @@ python scripts/demo.py
 O roteiro cria uma conta, limita uma categoria a 1000,00, gasta até um centavo
 antes dos 80%, cruza os dois limiares, erra duas vezes de propósito, lê o
 relatório do mês e apaga a conta, mostrando cada requisição com a resposta. O CI
-roda o mesmo roteiro contra os contêineres. Um exemplo da saída e os mesmos
-passos com `curl` estão [na versão em inglês](#five-minute-tour).
+roda o mesmo roteiro contra os contêineres e, depois de cada deploy, contra a API
+publicada. Um exemplo da saída e os mesmos passos com `curl` estão
+[na versão em inglês](#five-minute-tour).
+
+Sem nada rodando, use a publicada:
+
+```powershell
+python scripts/demo.py https://smartbudget-api-k9y6.onrender.com
+```
 
 ### Desenvolver
 
@@ -360,11 +379,10 @@ Documentação interativa em `http://127.0.0.1:8000/docs`.
 
 ## Status
 
-As transações, as categorias, o relatório e os orçamentos funcionam e estão
-testados. Faltam publicar a API (S5) e importar extratos (S6). O
-andamento fica em [`docs/ROADMAP.md`](docs/ROADMAP.md), um checklist por sprint
-onde cada decisão arquitetural só fecha quando o ADR correspondente está
-commitado.
+As transações, as categorias, o relatório e os orçamentos funcionam, estão
+testados e publicados. Falta importar extratos (S6). O andamento fica em
+[`docs/ROADMAP.md`](docs/ROADMAP.md), um checklist por sprint onde cada decisão
+arquitetural só fecha quando o ADR correspondente está commitado.
 
 ## Mais informações
 
