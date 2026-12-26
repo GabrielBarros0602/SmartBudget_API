@@ -1,7 +1,7 @@
 """The schema rules ADR-003 records, read from the DDL the models compile to.
 
-These pin what the models declare. That PostgreSQL enforces it is proven in S1
-block 4, against a migrated database.
+These pin what the models declare. That PostgreSQL enforces it is proven by
+tests/integration/test_constraints.py, against a migrated database.
 """
 
 import pytest

@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models (database shape). Added in S1.
+"""SQLAlchemy ORM models (database shape).
 
 Importing this package registers every table on Base.metadata, which is what
 Alembic compares against the database.
