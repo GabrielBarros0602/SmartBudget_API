@@ -206,8 +206,39 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 
 ---
 
-## Stretch — primeiro a cortar se o prazo apertar
+## S5 — Publicação (v1.0.0)
 
-- [ ] Metas de economia
-- [ ] Categorização automática por descrição
-- [ ] Importação de extrato CSV / OFX
+- [ ] Limite de tentativas por IP, em memória, no login e no cadastro, com ADR. Vale para um
+      processo só e não barra um ataque vindo de muitos IPs. Fecha a pendência da adivinhação de
+      senhas
+- [ ] Apagar a própria conta, com tudo o que é dela, e trocar a senha. Senha esquecida continua sem
+      recuperação, porque a API não envia e-mail
+- [ ] Preparo para a internet: limite de tamanho das requisições, `/` levando a `/docs`, IP real do
+      cliente atrás do proxy e conexão com um banco que hiberna
+- [ ] **Decidir:** os IDs sequenciais continuam na API pública? O ADR-002 manda rever ao publicar
+- [ ] Deploy no Render, com banco no Neon, e ADR da hospedagem. As migrations rodam antes, num passo
+      à parte, e o `scripts/demo.py` confere a URL pública depois. O cadastro fica aberto, com aviso
+      para não usar dados reais
+- [ ] Release 1.0.0: versão, tag e URL no README
+
+**Antes de divulgar a URL:** provar que o cliente não consegue falsificar o IP que o limite usa. Se
+conseguir, o limite não existe.
+
+---
+
+## S6 — Importação de extrato (v1.1.0)
+
+- [ ] **Decidir:** contrato da importação de OFX: transação repetida, linha inválida, data futura e
+      paginação enquanto as transações chegam (o ADR-006 manda rever)
+- [ ] Migration que permite reconhecer uma transação já importada
+- [ ] Importar um arquivo OFX, com teste de arquivo repetido e de duas importações simultâneas
+- [ ] Categorização automática: reaproveita a categoria da última transação com a mesma
+      descrição
+- [ ] Release 1.1.0
+
+---
+
+## Fora do escopo
+
+- **Metas de economia:** mais uma entidade, com pouco ganho sobre os orçamentos
+- **Importação de CSV:** cada banco usa as próprias colunas, enquanto o OFX é um formato só
