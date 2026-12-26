@@ -8,6 +8,10 @@ from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.services.attempts import Attempts
 
+# No request needs a tenth of it. Without a limit, a few large bodies at once use
+# up the memory of a small server, and none of them has to log in first.
+MAX_BODY_BYTES = 64 * 1024
+
 
 def create_app() -> FastAPI:
     """Build and wire the FastAPI application.
@@ -23,6 +27,7 @@ def create_app() -> FastAPI:
         description=(
             "Personal finance management API: transactions, categories, budgets and alerts."
         ),
+        max_body_size=MAX_BODY_BYTES,
     )
 
     app.state.attempts = Attempts()
