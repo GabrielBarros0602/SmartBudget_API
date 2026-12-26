@@ -201,8 +201,8 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 - [x] `Dockerfile` multi-stage (build vs runtime), usuário não-root
 - [x] `docker compose up` sobe API + banco num comando só. As migrations rodam num serviço à parte,
       uma vez, antes da API ([ADR-004](adr/ADR-004-migrations-run-explicitly.md))
-- [ ] README: badges, roteiro de demo de 5 minutos, screenshot ou passo a passo com `curl`
-- [ ] Auditoria final: sem placeholder, sem código morto, sem bloco comentado
+- [x] README: badges, roteiro de demo de 5 minutos, screenshot ou passo a passo com `curl`
+- [x] Auditoria final: sem placeholder, sem código morto, sem bloco comentado
 
 ---
 
