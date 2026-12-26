@@ -1,12 +1,19 @@
 # SmartBudget API
 
+[![CI](https://github.com/GabrielBarros0602/SmartBudget_API/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GabrielBarros0602/SmartBudget_API/actions/workflows/ci.yml)
+[![Python 3.15](https://img.shields.io/badge/python-3.15-3776AB)](.python-version)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 A personal finance REST API for tracking transactions, categorising spending,
 and enforcing monthly budgets with threshold alerts.
 
 Built with Python, FastAPI and PostgreSQL, using a layered architecture and
 documented architectural decisions.
 
-> **Status:** in development. Progress is tracked in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status:** every planned sprint is done, and the stretch goals are open. It is
+> not published anywhere: run it with [one command](#run-it) and take the
+> [five-minute tour](#five-minute-tour). *Versão em português
+> [mais abaixo](#smartbudget-api-português).*
 
 ---
 
@@ -88,8 +95,10 @@ app/
 ├── schemas/        Pydantic schemas (API contract shape)
 ├── core/           settings and cross-cutting concerns
 └── main.py         application factory
+alembic/            migrations
 docs/adr/           architecture decision records
-tests/
+scripts/demo.py     the API used from outside, by a reader or by CI
+tests/              unit tests, and integration/ against PostgreSQL
 ```
 
 ## Getting started
@@ -111,7 +120,53 @@ docker compose up --build
 
 This starts the database, applies the migrations once and then starts the API.
 Restarting the API does not migrate again
-([ADR-004](docs/adr/ADR-004-migrations-run-explicitly.md)).
+([ADR-004](docs/adr/ADR-004-migrations-run-explicitly.md)). The API answers at
+`http://127.0.0.1:8000`.
+
+### Five-minute tour
+
+With everything running, in another terminal (Python 3.11 or newer, nothing to
+install):
+
+```powershell
+python scripts/demo.py
+```
+
+It creates an account, limits a category to 1000.00, spends up to one cent short
+of 80%, crosses both thresholds, makes two mistakes on purpose and ends with the
+month's report. Each request is printed with its answer:
+
+```
+=== One more cent, and the budget warns
+
+POST /api/v1/transactions
+  sent     {"category_id": 1, "kind": "expense", "amount": "0.01", "occurred_on": "2026-12-25"}
+  answered 201 {"id": 3, "category_id": 1, "kind": "expense", "amount": "0.01", "occurred_on": "2026-12-25", "description": null}
+
+GET /api/v1/budgets/1
+  answered 200 {"id": 1, "category_id": 1, "month": "2026-12", "limit_amount": "1000.00", "spent": "800.00", "status": "warning"}
+```
+
+CI runs the same script against the containers, so what it shows is what the API
+does.
+
+By hand, with `curl` in Bash (Git Bash on Windows):
+
+```bash
+API=http://127.0.0.1:8000/api/v1
+ANA='{"email": "ana@example.com", "password": "correct horse battery"}'
+
+curl -s "$API/auth/register" -H "Content-Type: application/json" -d "$ANA"
+TOKEN=$(curl -s "$API/auth/login" -H "Content-Type: application/json" -d "$ANA" |
+  sed 's/.*"access_token":"\([^"]*\)".*/\1/')
+
+curl -s "$API/categories" -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -d '{"name": "Groceries"}'
+curl -s "$API/categories" -H "Authorization: Bearer $TOKEN"
+```
+
+Every endpoint can also be tried at `http://127.0.0.1:8000/docs`: log in there,
+copy the token and paste it under **Authorize**.
 
 ### Develop it
 
@@ -188,7 +243,7 @@ Commit format, scopes, ADR references, branches and pull requests are in
 
 ## License
 
-MIT
+[MIT](LICENSE)
 
 ---
 
@@ -254,9 +309,24 @@ docker run --rm python:3.15-slim python -c "import secrets; print(secrets.token_
 docker compose up --build
 ```
 
-O comando sobe o banco, aplica as migrations uma vez e só então sobe a API.
-Reiniciar a API não migra de novo
+O comando sobe o banco, aplica as migrations uma vez e só então sobe a API, em
+`http://127.0.0.1:8000`. Reiniciar a API não migra de novo
 ([ADR-004](docs/adr/ADR-004-migrations-run-explicitly.md)).
+
+### Demonstração de cinco minutos
+
+Com tudo rodando, em outro terminal (Python 3.11 ou mais novo, sem instalar
+nada):
+
+```powershell
+python scripts/demo.py
+```
+
+O roteiro cria uma conta, limita uma categoria a 1000,00, gasta até um centavo
+antes dos 80%, cruza os dois limiares, erra duas vezes de propósito e termina no
+relatório do mês, mostrando cada requisição com a resposta. O CI roda o mesmo
+roteiro contra os contêineres. Um exemplo da saída e os mesmos passos com `curl`
+estão [na versão em inglês](#five-minute-tour).
 
 ### Desenvolver
 
@@ -271,7 +341,7 @@ py -3.15 -m venv .venv
 
 pip install -r requirements-dev.txt
 Copy-Item .env.example .env
-# generate a key and paste it as SECRET_KEY in .env
+# gere uma chave e cole como SECRET_KEY no .env
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 docker compose up -d db
@@ -287,9 +357,10 @@ Documentação interativa em `http://127.0.0.1:8000/docs`.
 
 ## Status
 
-Em desenvolvimento. O andamento fica em [`docs/ROADMAP.md`](docs/ROADMAP.md), um
-checklist por sprint onde cada decisão arquitetural só fecha quando o ADR
-correspondente está commitado.
+Todos os sprints planejados estão concluídos, e as metas extras seguem abertas.
+A API não está publicada. O histórico fica em
+[`docs/ROADMAP.md`](docs/ROADMAP.md), um checklist por sprint onde cada decisão
+arquitetural só fecha quando o ADR correspondente está commitado.
 
 ## Mais informações
 
