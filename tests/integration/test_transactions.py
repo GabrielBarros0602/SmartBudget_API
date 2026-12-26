@@ -107,6 +107,8 @@ def test_an_amount_that_is_not_exact_money_is_refused(
         {"kind": None},
         {"occurred_on": "2026-02-30"},
         {"occurred_on": None},
+        {"occurred_on": 0},
+        {"occurred_on": "86400"},
         {"description": "x" * 256},
         {"description": " "},
         {"description": "a\u0000b"},

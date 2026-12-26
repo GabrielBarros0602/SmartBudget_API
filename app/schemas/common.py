@@ -34,6 +34,14 @@ Amount = Annotated[
 ]
 
 
+def _day(value: object) -> date:
+    return date.fromisoformat(f"{value}")
+
+
+# Pydantic alone also reads a number as the seconds since 1970, so 0 was a date.
+Day = Annotated[date, BeforeValidator(_day)]
+
+
 def _first_day(value: object) -> date:
     return date.fromisoformat(f"{value}-01")
 
