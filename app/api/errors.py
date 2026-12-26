@@ -17,12 +17,14 @@ from app.core.errors import (
     NotAuthenticatedError,
     TooManyAttemptsError,
     TransactionNotFoundError,
+    WrongPasswordError,
 )
 from app.services.attempts import WINDOW_SECONDS
 
 STATUS_BY_ERROR: dict[type[DomainError], int] = {
     EmailAlreadyRegisteredError: status.HTTP_409_CONFLICT,
     InvalidCredentialsError: status.HTTP_401_UNAUTHORIZED,
+    WrongPasswordError: status.HTTP_403_FORBIDDEN,
     TooManyAttemptsError: status.HTTP_429_TOO_MANY_REQUESTS,
     NotAuthenticatedError: status.HTTP_401_UNAUTHORIZED,
     CategoryNotFoundError: status.HTTP_404_NOT_FOUND,

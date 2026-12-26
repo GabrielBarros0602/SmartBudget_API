@@ -1,6 +1,6 @@
 """Accounts and logins (ADR-005)."""
 
-from app.core.errors import InvalidCredentialsError, NotAuthenticatedError
+from app.core.errors import InvalidCredentialsError, NotAuthenticatedError, WrongPasswordError
 from app.core.security import (
     create_access_token,
     hash_password,
@@ -35,6 +35,25 @@ class AuthService:
         # account of their own between guesses.
         self._attempts.give_back(self._source)
         return create_access_token(user.id, self._secret)
+
+    def change_password(self, user: User, current: str, new: str) -> None:
+        self._confirm(user, current)
+        self._users.set_password_hash(user.id, hash_password(new))
+
+    def delete(self, user: User, password: str) -> None:
+        """Delete the account and everything it owns, for good."""
+        self._confirm(user, password)
+        self._users.delete(user.id)
+
+    def _confirm(self, user: User, password: str) -> None:
+        """Ask for the password again: a stolen token must not be enough.
+
+        Limited like a login, or that token would be a way to guess it.
+        """
+        self._attempts.take(self._source)
+        if not password_matches(password, user.password_hash):
+            raise WrongPasswordError
+        self._attempts.give_back(self._source)
 
     def user_from_token(self, token: str) -> User:
         user_id = user_id_from(token, self._secret)

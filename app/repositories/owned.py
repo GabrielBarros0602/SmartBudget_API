@@ -6,7 +6,7 @@ from typing import Any, ClassVar, NamedTuple
 from sqlalchemy import ColumnElement, Result, Select, and_, delete, func, select, update
 from sqlalchemy.orm import Session
 
-from app.core.errors import DomainError
+from app.core.errors import DomainError, NotAuthenticatedError
 from app.models.mixins import OwnedMixin
 from app.repositories.constraints import refusals
 
@@ -58,7 +58,9 @@ class OwnedRepository[Row: OwnedMixin]:
         """Store the row under this owner, whatever owner it came with."""
         row.user_id = self.__owner_id
         self.__db.add(row)
-        with refusals(self.refused_by):
+        # The owner had an account when the request began, and may have deleted it.
+        owner = f"fk_{self.model.__tablename__}_user_id_users"
+        with refusals({**self.refused_by, owner: NotAuthenticatedError}):
             self.__db.flush()
         return row
 

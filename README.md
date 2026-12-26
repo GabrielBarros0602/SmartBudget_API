@@ -47,6 +47,7 @@ interface open to whatever consumes it.
 | ☑ | Monthly report with per-category aggregation | S2 |
 | ☑ | Budgets with alerts at 80% and 100% of a category limit | S3 |
 | ☑ | Login and registration attempts limited by address | S5 |
+| ☑ | Password change, and account deletion with all its data | S5 |
 | ☐ | Bank statement import (OFX) | S6 |
 | ☐ | Automatic category for imported transactions | S6 |
 
@@ -135,8 +136,8 @@ python scripts/demo.py
 ```
 
 It creates an account, limits a category to 1000.00, spends up to one cent short
-of 80%, crosses both thresholds, makes two mistakes on purpose and ends with the
-month's report. Each request is printed with its answer:
+of 80%, crosses both thresholds, makes two mistakes on purpose, reads the month's
+report and deletes the account. Each request is printed with its answer:
 
 ```
 === One more cent, and the budget warns
@@ -325,10 +326,10 @@ python scripts/demo.py
 ```
 
 O roteiro cria uma conta, limita uma categoria a 1000,00, gasta até um centavo
-antes dos 80%, cruza os dois limiares, erra duas vezes de propósito e termina no
-relatório do mês, mostrando cada requisição com a resposta. O CI roda o mesmo
-roteiro contra os contêineres. Um exemplo da saída e os mesmos passos com `curl`
-estão [na versão em inglês](#five-minute-tour).
+antes dos 80%, cruza os dois limiares, erra duas vezes de propósito, lê o
+relatório do mês e apaga a conta, mostrando cada requisição com a resposta. O CI
+roda o mesmo roteiro contra os contêineres. Um exemplo da saída e os mesmos
+passos com `curl` estão [na versão em inglês](#five-minute-tour).
 
 ### Desenvolver
 

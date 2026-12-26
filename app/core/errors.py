@@ -20,6 +20,12 @@ class InvalidCredentialsError(DomainError):
     message = "Incorrect email or password."
 
 
+class WrongPasswordError(DomainError):
+    """From somebody whose token is valid, so it is not a reason to log in again."""
+
+    message = "The current password is wrong."
+
+
 class TooManyAttemptsError(DomainError):
     message = "Too many attempts from this address. Try again later."
 
