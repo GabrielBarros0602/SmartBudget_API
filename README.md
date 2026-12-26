@@ -10,8 +10,8 @@ and enforcing monthly budgets with threshold alerts.
 Built with Python, FastAPI and PostgreSQL, using a layered architecture and
 documented architectural decisions.
 
-> **Status:** every planned sprint is done, and the stretch goals are open. It is
-> not published anywhere: run it with [one command](#run-it) and take the
+> **Status:** every feature marked ☑ below works and is tested. The API is not
+> published yet: run it with [one command](#run-it) and take the
 > [five-minute tour](#five-minute-tour). *Versão em português
 > [mais abaixo](#smartbudget-api-português).*
 
@@ -46,7 +46,8 @@ interface open to whatever consumes it.
 | ☑ | Categories | S2 |
 | ☑ | Monthly report with per-category aggregation | S2 |
 | ☑ | Budgets with alerts at 80% and 100% of a category limit | S3 |
-| ☐ | Savings goals | stretch |
+| ☐ | Bank statement import (OFX) | S6 |
+| ☐ | Automatic category for imported transactions | S6 |
 
 ## Tech stack
 
@@ -357,10 +358,11 @@ Documentação interativa em `http://127.0.0.1:8000/docs`.
 
 ## Status
 
-Todos os sprints planejados estão concluídos, e as metas extras seguem abertas.
-A API não está publicada. O histórico fica em
-[`docs/ROADMAP.md`](docs/ROADMAP.md), um checklist por sprint onde cada decisão
-arquitetural só fecha quando o ADR correspondente está commitado.
+As transações, as categorias, o relatório e os orçamentos funcionam e estão
+testados. Faltam publicar a API (S5) e importar extratos (S6). O
+andamento fica em [`docs/ROADMAP.md`](docs/ROADMAP.md), um checklist por sprint
+onde cada decisão arquitetural só fecha quando o ADR correspondente está
+commitado.
 
 ## Mais informações
 
