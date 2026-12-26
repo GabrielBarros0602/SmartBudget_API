@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import MISSING, BaseModel, ConfigDict, Field, StringConstraints
 
-from app.schemas.common import NO_NULL_BYTE, Amount, RowId
+from app.schemas.common import NO_NULL_BYTE, Amount, Day, RowId
 
 Kind = Literal["income", "expense"]
 Description = Annotated[
@@ -19,7 +19,7 @@ class TransactionCreate(BaseModel):
     category_id: RowId
     kind: Kind
     amount: Amount
-    occurred_on: date = Field(description="Today at the latest, in São Paulo.")
+    occurred_on: Day = Field(description="Today at the latest, in São Paulo.")
     description: Description | None = None
 
 
@@ -31,7 +31,7 @@ class TransactionUpdate(BaseModel):
     category_id: RowId | MISSING = MISSING
     kind: Kind | MISSING = MISSING
     amount: Amount | MISSING = MISSING
-    occurred_on: date | MISSING = Field(
+    occurred_on: Day | MISSING = Field(
         default=MISSING, description="Today at the latest, in São Paulo."
     )
     description: Description | MISSING | None = MISSING
