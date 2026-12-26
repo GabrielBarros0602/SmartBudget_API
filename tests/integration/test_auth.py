@@ -108,6 +108,25 @@ def test_another_address_can_still_log_in(api: FastAPI, client: TestClient) -> N
     assert TestClient(api, client=("203.0.113.7", 1)).post(LOGIN, json=ANA).status_code == 200
 
 
+def _login_from(api: FastAPI, address: str) -> int:
+    headers = {"X-Client": address}
+    return TestClient(api, headers=headers).post(LOGIN, json=ANA).status_code
+
+
+def test_behind_a_proxy_the_limit_follows_the_address_it_reports(api: FastAPI) -> None:
+    behind_a_proxy = get_settings().model_copy(update={"client_address_header": "X-Client"})
+    api.dependency_overrides[get_settings] = lambda: behind_a_proxy
+
+    assert [_login_from(api, "203.0.113.7") for _ in range(11)] == [401] * 10 + [429]
+    assert _login_from(api, "203.0.113.8") == 401
+
+
+def test_without_a_proxy_a_client_cannot_claim_an_address(api: FastAPI) -> None:
+    answers = [_login_from(api, f"203.0.113.{number}") for number in range(11)]
+
+    assert answers == [401] * 10 + [429]
+
+
 def test_an_address_creates_ten_accounts_and_an_invalid_request_is_not_one(
     client: TestClient,
 ) -> None:
