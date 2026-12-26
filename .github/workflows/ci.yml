@@ -117,3 +117,60 @@ jobs:
       - name: Show what the containers said
         if: failure()
         run: docker compose logs
+
+  deploy:
+    name: Deploy
+    needs: [api, containers]
+    # Does nothing until the service exists and its address is configured.
+    if: github.event_name == 'push' && vars.PUBLIC_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_URL }}
+    # Two merges in a row must not migrate or deploy at the same time.
+    concurrency: production
+
+    env:
+      PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Apply migrations
+        # Before the new code, so the code still running meets the new schema: a
+        # migration may add, but what it removes has to be unused already.
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # The settings require one. Nothing here signs a token.
+          SECRET_KEY: a-secret-only-for-running-the-migrations
+        run: alembic upgrade head
+
+      - name: Deploy this commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --request POST "$HOOK&ref=$GITHUB_SHA"
+
+      - name: Wait until it is the one answering
+        # The old one answers while the new one is built, so an answer proves nothing.
+        run: |
+          for _ in $(seq 120); do
+            if curl --silent --max-time 10 "$PUBLIC_URL/health" | grep --quiet "$GITHUB_SHA"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The new version did not answer in 20 minutes. Its log is on Render."
+          exit 1
+
+      - name: Use the published API, as a client does
+        run: python scripts/demo.py "$PUBLIC_URL"
