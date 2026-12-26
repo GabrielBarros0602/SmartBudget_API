@@ -191,14 +191,16 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 
 ## S4 — Testes, CI, Docker, acabamento
 
-- [ ] Pirâmide de testes: unitários para serviços (repositórios falsos), integração para
-      repositórios (PostgreSQL real, existentes desde o S2), uma camada fina de ponta a ponta
+- [x] Pirâmide de testes: unitários com repositório falso para os serviços que têm regra,
+      integração para repositórios (PostgreSQL real, existentes desde o S2), e o `scripts/demo.py`
+      de ponta a ponta no CI, contra os contêineres
 - [x] Cobertura medida e reportada. **Decidido:** a meta é 100% de `app/`, em linhas e desvios. É o
       valor já medido, e assim deixar uma linha sem teste vira uma decisão escrita ao lado dela,
       em vez de uma folga que ninguém nota
 - ~~GitHub Actions: ruff + pytest a cada push~~ → antecipado para o S0.5
-- [ ] `Dockerfile` multi-stage (build vs runtime), usuário não-root
-- [ ] `docker-compose up` sobe API + banco num comando só
+- [x] `Dockerfile` multi-stage (build vs runtime), usuário não-root
+- [x] `docker compose up` sobe API + banco num comando só. As migrations rodam num serviço à parte,
+      uma vez, antes da API ([ADR-004](adr/ADR-004-migrations-run-explicitly.md))
 - [ ] README: badges, roteiro de demo de 5 minutos, screenshot ou passo a passo com `curl`
 - [ ] Auditoria final: sem placeholder, sem código morto, sem bloco comentado
 

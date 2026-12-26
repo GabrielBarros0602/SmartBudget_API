@@ -1,0 +1,8 @@
+# Only what the image needs, by name. A list of what to leave out would let the
+# next secret in, until somebody remembered to add it.
+*
+!requirements.txt
+!alembic.ini
+!alembic
+!app
+**/__pycache__
