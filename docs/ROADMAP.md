@@ -189,7 +189,7 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 
 ---
 
-## S4 — Testes, CI, Docker, acabamento
+## S4 — Testes, CI, Docker, acabamento · ✅ Concluído
 
 - [x] Pirâmide de testes: unitários com repositório falso para os serviços que têm regra,
       integração para repositórios (PostgreSQL real, existentes desde o S2), e o `scripts/demo.py`
