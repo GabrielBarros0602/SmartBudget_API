@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     app_name: str = "SmartBudget API"
     environment: str = "development"
-    version: str = "0.1.0"
+    version: str = "1.0.0"
     # Which commit is running. Render sets it, and the deploy waits to see it.
     commit: str = Field(default="", validation_alias="RENDER_GIT_COMMIT")
     database_url: str
