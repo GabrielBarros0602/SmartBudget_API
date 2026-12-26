@@ -14,6 +14,7 @@ the *reasoning* survives even when the code changes.
 | [ADR-007](ADR-007-budget-alerts-computed-on-read.md) | Budget alerts are computed when a budget is read | Accepted | 2026-12-25 |
 | [ADR-008](ADR-008-sequential-ids-stay-public.md) | Sequential IDs stay in the public API | Accepted | 2026-12-25 |
 | [ADR-009](ADR-009-login-attempts-limited-by-address.md) | Login attempts are limited by address, in memory | Accepted | 2026-12-25 |
+| [ADR-010](ADR-010-hosted-on-render-and-neon.md) | The API is hosted on Render, with its database on Neon | Accepted | 2026-12-26 |
 
 Use [ADR-000-template.md](ADR-000-template.md) as the starting point for a new record.
 
