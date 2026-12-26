@@ -50,7 +50,7 @@ interface open to whatever consumes it.
 | Database | PostgreSQL 19 |
 | ORM / migrations | SQLAlchemy + Alembic |
 | Auth | argon2id passwords, 30-minute JWT |
-| Tests | pytest, with a coverage floor |
+| Tests | pytest, with every line and branch of `app/` covered |
 | Lint / format | ruff |
 | Type checking | mypy (strict) |
 | Dependencies | pip, with uv as the resolver |

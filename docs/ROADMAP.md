@@ -193,7 +193,9 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 
 - [ ] Pirâmide de testes: unitários para serviços (repositórios falsos), integração para
       repositórios (PostgreSQL real, existentes desde o S2), uma camada fina de ponta a ponta
-- [ ] Cobertura medida e reportada — escolher uma meta e justificá-la
+- [x] Cobertura medida e reportada. **Decidido:** a meta é 100% de `app/`, em linhas e desvios. É o
+      valor já medido, e assim deixar uma linha sem teste vira uma decisão escrita ao lado dela,
+      em vez de uma folga que ninguém nota
 - ~~GitHub Actions: ruff + pytest a cada push~~ → antecipado para o S0.5
 - [ ] `Dockerfile` multi-stage (build vs runtime), usuário não-root
 - [ ] `docker-compose up` sobe API + banco num comando só

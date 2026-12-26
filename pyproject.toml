@@ -43,10 +43,11 @@ source = ["app"]
 branch = true
 
 [tool.coverage.report]
-# A floor against regression, not a target: the measured value, rounded down.
+# Every line and branch is tested, or says in a comment beside its
+# `# pragma: no cover` why it is not. Covered is not the same as proven: a new
+# test still has to fail against the code it was written to catch.
 # Only `pytest --cov` enforces it, so running part of the suite never fails here.
-fail_under = 96
-# Without decimals the total is rounded first, and 95.5 would pass as 96.
+fail_under = 100
 precision = 2
 show_missing = true
 skip_covered = true
