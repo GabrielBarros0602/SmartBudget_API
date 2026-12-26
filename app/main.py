@@ -6,6 +6,7 @@ from app.api.errors import handle_errors
 from app.api.health import router as health_router
 from app.api.v1.router import api_router
 from app.core.config import get_settings
+from app.services.attempts import Attempts
 
 
 def create_app() -> FastAPI:
@@ -24,6 +25,7 @@ def create_app() -> FastAPI:
         ),
     )
 
+    app.state.attempts = Attempts()
     handle_errors(app)
     app.include_router(health_router)
     app.include_router(api_router)

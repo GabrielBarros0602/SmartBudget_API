@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
 
 from app.api.errors import STATUS_BY_ERROR
-from app.core.errors import DomainError, NotAuthenticatedError
+from app.core.errors import DomainError, NotAuthenticatedError, TooManyAttemptsError
 from app.main import create_app
 
 
@@ -28,14 +28,21 @@ def test_a_domain_error_answers_with_its_status_and_message(error: type[DomainEr
     assert response.json() == {"detail": error.message}
 
 
-def test_a_401_says_how_to_authenticate() -> None:
+@pytest.mark.parametrize(
+    ("error", "header", "value"),
+    [
+        (NotAuthenticatedError, "WWW-Authenticate", "Bearer"),
+        (TooManyAttemptsError, "Retry-After", "900"),
+    ],
+)
+def test_a_refusal_says_what_to_do_next(error: type[DomainError], header: str, value: str) -> None:
     app = create_app()
 
     @app.get("/broken")
     def broken() -> None:
-        raise NotAuthenticatedError
+        raise error
 
-    assert TestClient(app).get("/broken").headers["WWW-Authenticate"] == "Bearer"
+    assert TestClient(app).get("/broken").headers[header] == value
 
 
 @pytest.mark.parametrize("value", [b"hunter2", rb"\ud800"], ids=["a secret", "invalid unicode"])

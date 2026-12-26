@@ -46,6 +46,7 @@ interface open to whatever consumes it.
 | ☑ | Categories | S2 |
 | ☑ | Monthly report with per-category aggregation | S2 |
 | ☑ | Budgets with alerts at 80% and 100% of a category limit | S3 |
+| ☑ | Login and registration attempts limited by address | S5 |
 | ☐ | Bank statement import (OFX) | S6 |
 | ☐ | Automatic category for imported transactions | S6 |
 

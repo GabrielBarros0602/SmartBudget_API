@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
@@ -82,6 +83,41 @@ def test_a_refused_login_does_not_say_what_was_wrong(client: TestClient) -> None
 
     assert wrong_password.status_code == unknown_email.status_code == 401
     assert wrong_password.content == unknown_email.content
+
+
+def test_guessing_stops_even_for_somebody_with_an_account(client: TestClient) -> None:
+    client.post(REGISTER, json=ANA)
+    wrong = {**ANA, "password": "wrong horse battery"}
+
+    # Nine are left. Logging in costs none, and gives none of the others back.
+    answers = []
+    for _ in range(9):
+        answers += [client.post(LOGIN, json=body).status_code for body in (ANA, wrong)]
+
+    assert answers == [200, 401] * 9
+    # Not even the right password, or the answer would say it was guessed.
+    assert client.post(LOGIN, json=ANA).status_code == 429
+
+
+def test_another_address_can_still_log_in(api: FastAPI, client: TestClient) -> None:
+    client.post(REGISTER, json=ANA)
+    for _ in range(9):
+        client.post(LOGIN, json={**ANA, "password": "wrong horse battery"})
+
+    assert client.post(LOGIN, json=ANA).status_code == 429
+    assert TestClient(api, client=("203.0.113.7", 1)).post(LOGIN, json=ANA).status_code == 200
+
+
+def test_an_address_creates_ten_accounts_and_an_invalid_request_is_not_one(
+    client: TestClient,
+) -> None:
+    assert client.post(REGISTER, json={**ANA, "password": "short"}).status_code == 422
+    answers = [
+        client.post(REGISTER, json={**ANA, "email": f"ana{number}@example.com"}).status_code
+        for number in range(11)
+    ]
+
+    assert answers == [201] * 10 + [429]
 
 
 @pytest.mark.parametrize("lifetime", [timedelta(seconds=-1), None], ids=["expired", "garbage"])
