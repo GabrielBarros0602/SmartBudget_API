@@ -12,6 +12,7 @@ the *reasoning* survives even when the code changes.
 | [ADR-005](ADR-005-authentication.md) | Authentication — argon2id passwords and a short-lived JWT | Accepted | 2026-12-24 |
 | [ADR-006](ADR-006-transactions-api-contract.md) | Transactions API contract — pagination, deletion and the monthly report | Accepted | 2026-12-25 |
 | [ADR-007](ADR-007-budget-alerts-computed-on-read.md) | Budget alerts are computed when a budget is read | Accepted | 2026-12-25 |
+| [ADR-008](ADR-008-sequential-ids-stay-public.md) | Sequential IDs stay in the public API | Accepted | 2026-12-25 |
 
 Use [ADR-000-template.md](ADR-000-template.md) as the starting point for a new record.
 

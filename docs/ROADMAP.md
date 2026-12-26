@@ -215,7 +215,8 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
       recuperação, porque a API não envia e-mail
 - [ ] Preparo para a internet: limite de tamanho das requisições, `/` levando a `/docs`, IP real do
       cliente atrás do proxy e conexão com um banco que hiberna
-- [ ] **Decidir:** os IDs sequenciais continuam na API pública? O ADR-002 manda rever ao publicar
+- [x] **Decidido:** os IDs sequenciais continuam na API pública
+      → [ADR-008](adr/ADR-008-sequential-ids-stay-public.md)
 - [ ] Deploy no Render, com banco no Neon, e ADR da hospedagem. As migrations rodam antes, num passo
       à parte, e o `scripts/demo.py` confere a URL pública depois. O cadastro fica aberto, com aviso
       para não usar dados reais
