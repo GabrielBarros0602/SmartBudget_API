@@ -95,3 +95,25 @@ jobs:
 
       - name: Test
         run: pytest --cov
+
+  containers:
+    # A job of its own: it needs the port the database above already uses, and
+    # nothing that is installed there.
+    name: Container checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure as the README says
+        run: sed "s|^SECRET_KEY=.*|SECRET_KEY=$(openssl rand -hex 32)|" .env.example > .env
+
+      - name: Start everything with one command
+        run: docker compose up --build --detach --wait
+
+      - name: Use the API from outside, as a client does
+        run: python3 scripts/demo.py
+
+      - name: Show what the containers said
+        if: failure()
+        run: docker compose logs
