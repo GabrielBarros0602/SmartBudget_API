@@ -26,7 +26,10 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=settings.version,
         description=(
-            "Personal finance management API: transactions, categories, budgets and alerts."
+            "Personal finance management API: transactions, categories, budgets and alerts.\n\n"
+            "**This is a demonstration: do not store real data in it.** Data may be lost, a "
+            "forgotten password cannot be recovered, and `delete-account` erases everything you "
+            "created."
         ),
         max_body_size=MAX_BODY_BYTES,
         # The address it redirects to starts with http when a proxy handles the
