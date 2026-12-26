@@ -29,7 +29,8 @@ def call(method: str, path: str, body: dict[str, Any] | None = None, *, expect: 
     if token:
         request.add_header("Authorization", f"Bearer {token}")
     try:
-        with urlopen(request, timeout=10) as response:
+        # A free host takes about a minute to answer after a while without requests.
+        with urlopen(request, timeout=90) as response:
             content = response.read()
             status, answer = response.status, json.loads(content) if content else None
     except HTTPError as error:

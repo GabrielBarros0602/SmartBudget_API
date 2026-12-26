@@ -1,0 +1,31 @@
+# The public API on Render, with its database on Neon (ADR-010).
+#
+# Render creates the service from this file once, asking for DATABASE_URL: the
+# direct address of the Neon database, not the pooled one, since the API keeps a
+# pool of its own. From then on, each push to main is deployed by the last job of
+# .github/workflows/ci.yml, which needs, in the repository's settings:
+#   - the variable PUBLIC_URL, without a slash at the end; without it, no deploy;
+#   - in the environment "production", the secrets DATABASE_URL and
+#     RENDER_DEPLOY_HOOK, the hook in the settings of the service.
+services:
+  - type: web
+    name: smartbudget-api
+    runtime: docker
+    plan: free
+    region: virginia
+    # Render would deploy without migrating first.
+    autoDeployTrigger: "off"
+    # Not /health/ready, which would keep the database awake and use up its hours.
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: ENVIRONMENT
+        value: production
+      # Written by the Cloudflare in front of Render, over whatever the client sent.
+      - key: CLIENT_ADDRESS_HEADER
+        value: CF-Connecting-IP
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
