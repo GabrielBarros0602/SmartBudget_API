@@ -29,6 +29,7 @@ class HealthResponse(BaseModel):
     status: str
     version: str
     environment: str
+    commit: str
 
 
 class ReadinessResponse(BaseModel):
@@ -41,6 +42,7 @@ def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthRespon
         status="ok",
         version=settings.version,
         environment=settings.environment,
+        commit=settings.commit,
     )
 
 

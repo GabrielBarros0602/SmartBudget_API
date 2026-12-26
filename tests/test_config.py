@@ -2,6 +2,7 @@
 
 import pytest
 from pydantic import ValidationError
+from sqlalchemy import make_url
 
 from app.core.config import Settings
 
@@ -32,3 +33,16 @@ def test_a_short_secret_key_is_refused_without_being_printed(
 
     assert len(short) == 31
     assert short not in str(caught.value)
+
+
+@pytest.mark.parametrize("scheme", ["postgresql", "postgresql+psycopg"])
+def test_an_address_as_the_host_gives_it_uses_the_installed_driver(
+    monkeypatch: pytest.MonkeyPatch, scheme: str
+) -> None:
+    monkeypatch.setenv("SECRET_KEY", "x" * 32)
+    monkeypatch.setenv("DATABASE_URL", f"{scheme}://ana:secret@db.example/main?sslmode=require")
+
+    url = make_url(Settings().database_url)
+
+    assert url.drivername == "postgresql+psycopg"
+    assert url.query == {"sslmode": "require"}

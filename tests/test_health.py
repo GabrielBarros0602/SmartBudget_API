@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.main import create_app
 
@@ -30,11 +31,17 @@ def test_health_returns_ok(client: TestClient) -> None:
     assert response.json()["status"] == "ok"
 
 
-def test_health_exposes_version_and_environment(client: TestClient) -> None:
-    body = client.get("/health").json()
+def test_health_says_what_is_running() -> None:
+    app = create_app()
+    running = Settings(RENDER_GIT_COMMIT="0a1b2c", environment="production", version="1.2.3")
+    app.dependency_overrides[get_settings] = lambda: running
 
-    assert "version" in body
-    assert "environment" in body
+    assert TestClient(app).get("/health").json() == {
+        "status": "ok",
+        "version": "1.2.3",
+        "environment": "production",
+        "commit": "0a1b2c",
+    }
 
 
 def test_health_stays_ok_when_the_database_is_down() -> None:
