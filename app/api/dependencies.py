@@ -1,5 +1,6 @@
 """What endpoints ask for: a session, a service, the user making the request."""
 
+from collections.abc import AsyncGenerator
 from datetime import UTC, date, datetime
 from typing import Annotated
 
@@ -38,6 +39,16 @@ def get_auth_service(
 
 
 Auth = Annotated[AuthService, Depends(get_auth_service)]
+
+
+async def _hashing_password() -> AsyncGenerator[None]:
+    yield
+
+
+# At most four at a time in the process: each holds 64 MiB (ADR-005). The others
+# wait without a thread. Every endpoint that hashes has to name this same object,
+# because another Depends would have a limit of its own.
+hashes_password = Depends(_hashing_password, scope="function", max_concurrency=4)
 
 # auto_error off: a missing token is answered like an invalid one, by us.
 _bearer = HTTPBearer(auto_error=False)
