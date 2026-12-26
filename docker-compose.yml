@@ -18,7 +18,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      # This machine only: the example password is public. Both addresses, or
+      # connecting to localhost on Windows waits two seconds for the missing one.
+      - "127.0.0.1:5432:5432"
+      - "[::1]:5432:5432"
     volumes:
       # Since version 18 the data lives in /var/lib/postgresql/<version>/docker,
       # so the volume is mounted on the parent directory. One volume for each
