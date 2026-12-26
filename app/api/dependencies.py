@@ -37,8 +37,9 @@ def get_auth_service(
     users: Annotated[UserRepository, Depends(get_user_repository)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> AuthService:
-    # Without an address, as on a Unix socket, everybody is the same client.
-    source = source_of(request.client.host if request.client else "")
+    # Without any address, as on a Unix socket, everybody is the same client.
+    connected = request.client.host if request.client else ""
+    source = source_of(request.headers.get(settings.client_address_header) or connected)
     return AuthService(
         users, settings.secret_key.get_secret_value(), request.app.state.attempts, source
     )

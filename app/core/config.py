@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     database_url: str
     # Signs the access tokens. 32 bytes is the least RFC 7518 allows for HS256.
     secret_key: SecretStr = Field(min_length=32)
+    # The header in which the proxy in front of the API puts the client's address.
+    # Only one that the proxy always overwrites: a client that can write it itself
+    # gets past the limit on login attempts (ADR-009). Empty when there is no proxy.
+    client_address_header: str = ""
 
 
 @lru_cache

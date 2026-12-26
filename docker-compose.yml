@@ -9,6 +9,7 @@ x-app: &app
     # Checked by the application. Requiring it here would also stop somebody who
     # only wants the database.
     SECRET_KEY: ${SECRET_KEY:-}
+    CLIENT_ADDRESS_HEADER: ${CLIENT_ADDRESS_HEADER:-}
 
 services:
   db:

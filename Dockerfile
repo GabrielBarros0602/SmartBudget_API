@@ -25,4 +25,6 @@ USER 10001
 EXPOSE 8000
 
 # Starts the API and nothing else: migrations are a separate command (ADR-004).
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# The server would otherwise believe the X-Forwarded-For of some connections, and
+# the client can write that one. CLIENT_ADDRESS_HEADER is what decides.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]
