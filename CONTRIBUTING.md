@@ -121,9 +121,9 @@ Every non-trivial architectural decision gets an ADR in
 
 ## Branches and pull requests
 
-`main` changes only through a pull request with a green `API checks` check.
-Nothing is committed to `main` directly, and branch protection enforces it so
-the rule does not depend on memory.
+`main` changes only through a pull request with `API checks` and
+`Container checks` green. Nothing is committed to `main` directly, and branch
+protection enforces it so the rule does not depend on memory.
 
 Branch names use the commit types as prefixes:
 
@@ -278,10 +278,10 @@ atravessa o repositório todo.
 **Anti-patterns:** mensagem que não diz o que mudou, refactor misturado com
 feature, commit que deixa a suíte vermelha, sprint inteiro num commit só.
 
-**Branches e pull requests:** a `main` só muda por PR com o check `API checks`
-verde, e a proteção da branch garante isso. Nome de branch usa os tipos de
-commit como prefixo — `feat/transaction-model`, `docs/adr-003-budget-alerts`.
-Título do PR segue a convenção de commit.
+**Branches e pull requests:** a `main` só muda por PR com `API checks` e
+`Container checks` verdes, e a proteção da branch garante isso. Nome de branch
+usa os tipos de commit como prefixo — `feat/transaction-model`,
+`docs/adr-003-budget-alerts`. Título do PR segue a convenção de commit.
 
 **Merge com rebase, nunca squash.** Squash colapsa a branch num commit só e
 destrói o histórico atômico que este projeto trata como entregável. Desabilite
