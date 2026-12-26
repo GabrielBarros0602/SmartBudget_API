@@ -25,5 +25,12 @@ def test_a_body_over_the_limit_is_refused(client: TestClient, send: type[bytes])
     assert client.post(LOGIN, content=send(largest + b"x")).status_code == 413
 
 
+def test_whoever_opens_the_address_lands_on_the_documentation(client: TestClient) -> None:
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.url.path == "/docs"
+
+
 def test_a_slash_too_many_is_not_redirected(client: TestClient) -> None:
     assert client.get("/api/v1/categories/", follow_redirects=False).status_code == 404
