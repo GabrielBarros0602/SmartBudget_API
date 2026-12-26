@@ -215,13 +215,14 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
       atrás do proxy, num cabeçalho configurável, e conexão com um banco que hiberna
 - [x] **Decidido:** os IDs sequenciais continuam na API pública
       → [ADR-008](adr/ADR-008-sequential-ids-stay-public.md)
-- [ ] Deploy no Render, com banco no Neon, e ADR da hospedagem. As migrations rodam antes, num passo
+- [x] Deploy no Render, com banco no Neon, e ADR da hospedagem. As migrations rodam antes, num passo
       à parte, e o `scripts/demo.py` confere a URL pública depois. O cadastro fica aberto, com aviso
-      para não usar dados reais
+      para não usar dados reais → [ADR-010](adr/ADR-010-hosted-on-render-and-neon.md)
 - [ ] Release 1.0.0: versão, tag e URL no README
 
-**Antes de divulgar a URL:** provar que o cliente não consegue falsificar o IP que o limite usa. Se
-conseguir, o limite não existe.
+**Provado na API publicada em 26/12/2026:** o cliente não consegue falsificar o IP que o limite usa.
+Com `CF-Connecting-IP` na requisição, a resposta é 403 antes de chegar à API; os outros cabeçalhos são
+ignorados. Refazer a prova se a hospedagem mudar, porque o Render não documenta esse comportamento.
 
 ---
 
