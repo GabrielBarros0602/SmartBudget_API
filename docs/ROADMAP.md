@@ -180,7 +180,7 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 
 ---
 
-## S3 — Orçamentos e alertas · 🔄 Em andamento
+## S3 — Orçamentos e alertas · ✅ Concluído
 
 - [x] Entidade `Budget`: limite por categoria por mês
 - [x] **Decidido:** os alertas são calculados na leitura do orçamento, não gravados como eventos
