@@ -209,7 +209,7 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 - [x] Limite de tentativas por IP, em memória, no login e no cadastro: dez em quinze minutos. Vale
       para um processo só e não barra um ataque vindo de muitos IPs
       → [ADR-009](adr/ADR-009-login-attempts-limited-by-address.md)
-- [ ] Apagar a própria conta, com tudo o que é dela, e trocar a senha. Senha esquecida continua sem
+- [x] Apagar a própria conta, com tudo o que é dela, e trocar a senha. Senha esquecida continua sem
       recuperação, porque a API não envia e-mail
 - [ ] Preparo para a internet: limite de tamanho das requisições, `/` levando a `/docs`, IP real do
       cliente atrás do proxy e conexão com um banco que hiberna

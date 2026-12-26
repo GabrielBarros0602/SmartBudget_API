@@ -3,6 +3,7 @@
 import pytest
 from sqlalchemy.orm import Session
 
+from app.core.errors import NotAuthenticatedError
 from app.models import Category, User
 from app.repositories.categories import CategoryRepository
 
@@ -90,3 +91,8 @@ def test_a_page_holds_only_its_owner_rows(
     of_bruno.add(Category(name="Rent"))
 
     assert of_ana.page(limit=10, offset=0) == ([food], 1)
+
+
+def test_an_owner_who_deleted_the_account_meanwhile_is_nobody(db: Session) -> None:
+    with pytest.raises(NotAuthenticatedError):
+        CategoryRepository(db, owner_id=0).add(Category(name="Food"))

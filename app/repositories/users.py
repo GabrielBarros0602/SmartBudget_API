@@ -1,6 +1,6 @@
 """Accounts. The one table without an owner: a user is the owner."""
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import EmailAlreadyRegisteredError
@@ -23,3 +23,12 @@ class UserRepository:
         with refusals({"uq_users_email_lower": EmailAlreadyRegisteredError}):
             self._db.flush()
         return user
+
+    # One statement each: another request may have deleted the account meanwhile.
+
+    def set_password_hash(self, user_id: int, password_hash: str) -> None:
+        self._db.execute(update(User).where(User.id == user_id).values(password_hash=password_hash))
+
+    def delete(self, user_id: int) -> None:
+        """The database deletes everything the account owns with it."""
+        self._db.execute(delete(User).where(User.id == user_id))

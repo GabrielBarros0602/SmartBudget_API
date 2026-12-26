@@ -5,7 +5,14 @@ from fastapi import APIRouter, status
 from app.api.dependencies import Auth, CurrentUser, hashes_password
 from app.core.security import ACCESS_TOKEN_LIFETIME
 from app.models import User
-from app.schemas.auth import AccessToken, Login, Registration, UserRead
+from app.schemas.auth import (
+    AccessToken,
+    AccountDeletion,
+    Login,
+    PasswordChange,
+    Registration,
+    UserRead,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -37,3 +44,28 @@ def login(body: Login, auth: Auth) -> AccessToken:
 @router.get("/me", response_model=UserRead, summary="The signed-in user")
 def me(user: CurrentUser) -> User:
     return user
+
+
+@router.post(
+    "/change-password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[hashes_password],
+    summary="Replace the password",
+)
+def change_password(body: PasswordChange, user: CurrentUser, auth: Auth) -> None:
+    """Tokens already issued keep working until they expire, within 30 minutes."""
+    auth.change_password(
+        user, body.current_password.get_secret_value(), body.new_password.get_secret_value()
+    )
+
+
+# Not DELETE /me: it needs the password, and HTTP gives the body of a DELETE no
+# meaning, so a proxy may drop it.
+@router.post(
+    "/delete-account",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[hashes_password],
+    summary="Delete the account and everything in it, for good",
+)
+def delete_account(body: AccountDeletion, user: CurrentUser, auth: Auth) -> None:
+    auth.delete(user, body.password.get_secret_value())

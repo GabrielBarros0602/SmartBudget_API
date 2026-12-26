@@ -2,8 +2,9 @@
 
     python scripts/demo.py [http://127.0.0.1:8000]
 
-It needs only Python and a running API. Each run creates an account of its own,
-so it can be repeated, up to ten times in fifteen minutes. CI runs it against the containers.
+It needs only Python and a running API. Each run creates an account of its own
+and deletes it, which an address may do ten times in fifteen minutes. CI runs it
+against the containers.
 """
 
 import json
@@ -15,7 +16,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
-HIDDEN = {"password", "access_token"}
+HIDDEN = {"password", "current_password", "new_password", "access_token"}
 token = ""
 
 
@@ -29,14 +30,15 @@ def call(method: str, path: str, body: dict[str, Any] | None = None, *, expect: 
         request.add_header("Authorization", f"Bearer {token}")
     try:
         with urlopen(request, timeout=10) as response:
-            status, answer = response.status, json.load(response)
+            content = response.read()
+            status, answer = response.status, json.loads(content) if content else None
     except HTTPError as error:
         status, answer = error.code, json.load(error)
 
     print(f"\n{method} {path}")
     if body is not None:
         print("  sent    ", shown(body))
-    print("  answered", status, shown(answer))
+    print("  answered", status, shown(answer) if answer else "")
     check(status, expect)
     return answer
 
@@ -105,5 +107,11 @@ record(food, "expense", "10.005", expect=422)
 step("The month, added up to the cent")
 report = call("GET", f"/api/v1/reports/monthly?month={month}", expect=200)
 check((report["income"], report["expense"], report["balance"]), ("5000.00", "1000.00", "4000.00"))
+
+step("Change the password, and leave: the account goes with all it owns")
+change = {"current_password": account["password"], "new_password": "another one for this demo"}
+call("POST", "/api/v1/auth/change-password", change, expect=204)
+call("POST", "/api/v1/auth/delete-account", {"password": change["new_password"]}, expect=204)
+call("GET", "/api/v1/transactions", expect=401)
 
 print("\nEverything answered as expected.")

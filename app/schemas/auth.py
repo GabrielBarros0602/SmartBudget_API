@@ -13,17 +13,28 @@ Email = Annotated[
         strip_whitespace=True, to_lower=True, max_length=320, pattern=r"^[!-?A-~]+@[!-?A-~]+$"
     ),
 ]
+NewPassword = Annotated[SecretStr, Field(min_length=12, max_length=128)]
+# No minimum: a password chosen under an older rule still has to work.
+ExistingPassword = Annotated[SecretStr, Field(max_length=128)]
 
 
 class Registration(BaseModel):
     email: Email
-    password: SecretStr = Field(min_length=12, max_length=128)
+    password: NewPassword
 
 
 class Login(BaseModel):
     email: Email
-    # No minimum: a password chosen under an older rule still has to log in.
-    password: SecretStr = Field(max_length=128)
+    password: ExistingPassword
+
+
+class PasswordChange(BaseModel):
+    current_password: ExistingPassword
+    new_password: NewPassword
+
+
+class AccountDeletion(BaseModel):
+    password: ExistingPassword
 
 
 class AccessToken(BaseModel):

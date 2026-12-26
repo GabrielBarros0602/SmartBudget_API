@@ -20,5 +20,7 @@ class TimestampMixin:
 class OwnedMixin:
     """A row that belongs to a user, and is deleted with it."""
 
+    __tablename__: str
+
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"))
