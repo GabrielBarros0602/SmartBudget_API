@@ -1,12 +1,14 @@
 """Budgets through the API, against PostgreSQL."""
 
+from datetime import date
+from decimal import Decimal
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.models import Category, User
+from app.models import Category, Transaction, User
 
 pytestmark = pytest.mark.integration
 
@@ -47,7 +49,7 @@ def test_a_budget_can_be_created_changed_and_deleted(as_ana: TestClient, food: i
     created = _create(as_ana, food)
     url = f"{BUDGETS}/{created['id']}"
 
-    assert created == _body(food) | {"id": created["id"]}
+    assert created == _body(food) | {"id": created["id"], "spent": "0.00", "status": "ok"}
     assert as_ana.get(url).json() == created
 
     changed = as_ana.patch(url, json={"limit_amount": "850.5"})
@@ -57,6 +59,67 @@ def test_a_budget_can_be_created_changed_and_deleted(as_ana: TestClient, food: i
 
     assert as_ana.delete(url).status_code == 204
     assert as_ana.get(url).status_code == 404
+
+
+def _spend(
+    db: Session, owner: User, category_id: int, amount: str, day: str, kind: str = "expense"
+) -> Transaction:
+    transaction = Transaction(
+        user_id=owner.id,
+        category_id=category_id,
+        kind=kind,
+        amount=Decimal(amount),
+        occurred_on=date.fromisoformat(day),
+    )
+    db.add(transaction)
+    db.flush()
+    return transaction
+
+
+def test_a_budget_counts_only_the_expenses_of_its_category_and_month(
+    as_ana: TestClient, db: Session, ana: User, bruno: User, food: int
+) -> None:
+    rent, his = _category(db, ana, "Aluguel"), _category(db, bruno)
+    for day in ("2026-11-30", "2026-12-01", "2026-12-31", "2027-01-01"):
+        _spend(db, ana, food, "0.10", day)
+    _spend(db, ana, food, "50.00", "2026-12-10", kind="income")
+    _spend(db, ana, rent, "700.00", "2026-12-10")
+    _spend(db, bruno, his, "900.00", "2026-12-10")
+    november, december, next_year = [
+        _create(as_ana, food, month) for month in ("2026-11", "2026-12", "2027-01")
+    ]
+    of_rent = _create(as_ana, rent)
+
+    listed = {item["id"]: item for item in as_ana.get(BUDGETS).json()["items"]}
+
+    assert listed == {item["id"]: item for item in (november, december, next_year, of_rent)}
+    assert [item["spent"] for item in (november, december, next_year)] == ["0.10", "0.20", "0.10"]
+    assert of_rent["spent"] == "700.00"
+
+
+def test_the_last_month_a_date_can_have_is_counted(
+    as_ana: TestClient, db: Session, ana: User, food: int
+) -> None:
+    _spend(db, ana, food, "1.00", "9999-12-31")
+
+    assert _create(as_ana, food, "9999-12")["spent"] == "1.00"
+
+
+def test_the_status_follows_every_change(
+    as_ana: TestClient, db: Session, ana: User, food: int
+) -> None:
+    url = f"{BUDGETS}/{_create(as_ana, food)['id']}"
+
+    def status() -> object:
+        return as_ana.get(url).json()["status"]
+
+    assert status() == "ok"
+    spent = _spend(db, ana, food, "800.00", "2026-12-10")
+    assert status() == "warning"
+    assert as_ana.patch(url, json={"limit_amount": "800.00"}).json()["status"] == "reached"
+    db.delete(spent)
+    db.flush()
+    assert status() == "ok"
 
 
 def test_a_category_has_one_budget_per_month(as_ana: TestClient, food: int) -> None:
