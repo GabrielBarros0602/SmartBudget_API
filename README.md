@@ -38,7 +38,7 @@ interface open to whatever consumes it.
 | ☑ | Transaction tracking (income / expense) | S2 |
 | ☑ | Categories | S2 |
 | ☑ | Monthly report with per-category aggregation | S2 |
-| ☐ | Budgets with alerts at 80% and 100% of a category limit | S3 |
+| ☑ | Budgets with alerts at 80% and 100% of a category limit | S3 |
 | ☐ | Savings goals | stretch |
 
 ## Tech stack
