@@ -28,6 +28,9 @@ def create_app() -> FastAPI:
             "Personal finance management API: transactions, categories, budgets and alerts."
         ),
         max_body_size=MAX_BODY_BYTES,
+        # The address it redirects to starts with http when a proxy handles the
+        # HTTPS, and a client would send its token there in the clear.
+        redirect_slashes=False,
     )
 
     app.state.attempts = Attempts()
