@@ -23,7 +23,7 @@ known-third-party = ["alembic"]
 
 [tool.mypy]
 python_version = "3.15"
-packages = ["app", "tests"]
+files = ["app", "tests", "scripts"]
 strict = true
 warn_unreachable = true
 # Without the plugin, strict rejects Settings() for its required database_url:
