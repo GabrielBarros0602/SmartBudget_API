@@ -23,9 +23,7 @@ Convenções de commit em [`../CONTRIBUTING.md`](../CONTRIBUTING.md). Decisões 
 Questões conhecidas que não estão resolvidas. Vivem aqui para não depender de ninguém lembrar.
 Fechar uma pendência é removê-la desta tabela no mesmo commit que a resolve.
 
-| Pendência | Onde resolver |
-|---|---|
-| Nada bloqueia quem tenta adivinhar uma senha. O limite de quatro cálculos ao mesmo tempo só freia, a cerca de 40 tentativas por segundo por processo. Bloquear por conta pede uma tabela e deixa alguém trancar a conta de outra pessoa de propósito, então precisa de decisão | Antes de publicar a API |
+Nenhuma no momento.
 
 ---
 
@@ -208,9 +206,9 @@ usuário. Os ADRs anteriores ainda citam o S3 para isso.
 
 ## S5 — Publicação (v1.0.0)
 
-- [ ] Limite de tentativas por IP, em memória, no login e no cadastro, com ADR. Vale para um
-      processo só e não barra um ataque vindo de muitos IPs. Fecha a pendência da adivinhação de
-      senhas
+- [x] Limite de tentativas por IP, em memória, no login e no cadastro: dez em quinze minutos. Vale
+      para um processo só e não barra um ataque vindo de muitos IPs
+      → [ADR-009](adr/ADR-009-login-attempts-limited-by-address.md)
 - [ ] Apagar a própria conta, com tudo o que é dela, e trocar a senha. Senha esquecida continua sem
       recuperação, porque a API não envia e-mail
 - [ ] Preparo para a internet: limite de tamanho das requisições, `/` levando a `/docs`, IP real do

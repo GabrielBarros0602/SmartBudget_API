@@ -3,7 +3,7 @@
     python scripts/demo.py [http://127.0.0.1:8000]
 
 It needs only Python and a running API. Each run creates an account of its own,
-so it can be repeated. CI runs it against the containers.
+so it can be repeated, up to ten times in fifteen minutes. CI runs it against the containers.
 """
 
 import json

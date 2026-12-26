@@ -4,7 +4,7 @@ from collections.abc import AsyncGenerator
 from datetime import UTC, date, datetime
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,7 @@ from app.repositories.budgets import BudgetRepository
 from app.repositories.categories import CategoryRepository
 from app.repositories.transactions import TransactionRepository
 from app.repositories.users import UserRepository
+from app.services.attempts import source_of
 from app.services.auth import AuthService
 from app.services.budgets import BudgetService
 from app.services.categories import CategoryService
@@ -32,10 +33,15 @@ def get_user_repository(db: DbSession) -> UserRepository:
 
 
 def get_auth_service(
+    request: Request,
     users: Annotated[UserRepository, Depends(get_user_repository)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> AuthService:
-    return AuthService(users, settings.secret_key.get_secret_value())
+    # Without an address, as on a Unix socket, everybody is the same client.
+    source = source_of(request.client.host if request.client else "")
+    return AuthService(
+        users, settings.secret_key.get_secret_value(), request.app.state.attempts, source
+    )
 
 
 Auth = Annotated[AuthService, Depends(get_auth_service)]
